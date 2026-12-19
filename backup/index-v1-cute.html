@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>산타 곰의 선물 마차</title>
+<meta name="claude:search" content="눈 내린 겨울밤 숲속 오두막 앞에서 루돌프 두 마리가 끄는 산타 마차를 클릭해 선물을 싣는 크리스마스 클리커 게임. 선물을 실을 때마다 빨간 리본을 모으고, 마차가 가득 차면 하늘로 날아가 배달합니다. 모은 리본으로 마차, 루돌프, 크리스마스 트리를 단계별로 꾸미고 강화합니다. 곰 산타와 아기곰 요정들, 재즈 캐럴 배경음이 있는 방치형 증분 게임입니다.">
+<!--
+  ===== 광고 연동 (직접 호스팅할 때) =====
+  Google AdSense "H5 게임 광고(Ad Placement API)"를 쓰면 보상형 광고/전면 광고가 자동으로 연결됩니다.
+  아래 주석을 풀고 ca-pub-XXXXXXXXXXXXXXXX 를 본인 게시자 ID로 바꾸세요. (테스트 중엔 data-adbreak-test="on" 유지)
+
+  <script async data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-adbreak-test="on"
+    src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+  <script>window.adsbygoogle=window.adsbygoogle||[];var adBreak=adConfig=function(o){adsbygoogle.push(o);};
+    adConfig({preloadAdBreaks:'on',sound:'on'});</script>
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#0a1230;--panel:#131d45;--panel2:#1b2858;--ink:#f4f1e8;--mute:#b8c2e0;--gold:#f2c14e;--gold2:#ffd97a;--red:#d6383a;--snow:#dfe8f6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--night);color:var(--ink);overflow:hidden}
+body{font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto}
+#stage{position:relative;overflow:hidden;background:linear-gradient(#070d24,#1b2a57 70%,#2d4377)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fxText{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ft{position:absolute;font-family:Jua,sans-serif;font-size:22px;color:#fff;text-shadow:0 2px 0 #8e1b25,0 0 10px rgba(255,80,80,.6);white-space:nowrap;transform:translate(-50%,-50%);animation:ft 1s ease-out forwards}
+.ft.crit{font-size:30px;color:var(--gold2);text-shadow:0 2px 0 #8a5a00,0 0 14px rgba(255,210,80,.9)}
+.ft.auto{font-size:17px;color:#e8f2ff;text-shadow:0 1px 0 #24407a}
+.ft.big{font-size:34px;color:var(--gold2);text-shadow:0 3px 0 #7a1a20,0 0 18px rgba(255,220,120,.8);animation-duration:2.2s}
+@keyframes ft{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.08)}100%{opacity:0;transform:translate(-50%,-220%) scale(1)}}
+
+#hud{position:absolute;left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) 14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"rib tog" "wag wag";gap:8px 12px;pointer-events:none}
+@media(min-width:820px){#hud{grid-template-columns:minmax(0,1fr) minmax(0,420px) minmax(0,1fr);grid-template-areas:"rib wag tog"}}
+.hudL{grid-area:rib}.hudC{grid-area:wag}.hudR{grid-area:tog;justify-self:end;display:flex;gap:8px;pointer-events:auto}
+.rib{display:flex;align-items:center;gap:8px;font-family:Jua,sans-serif;font-size:34px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.rib svg{width:38px;height:38px;flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.sub{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:14px;color:var(--mute)}
+.sub b{color:var(--ink);font-weight:400;font-family:Jua,sans-serif}
+#boostT{color:var(--gold2)}
+.wlabel{display:flex;justify-content:space-between;align-items:baseline;font-family:Jua,sans-serif;font-size:18px;margin-bottom:5px}
+.wlabel span{font-size:15px;color:var(--mute);font-family:"Gowun Dodum",sans-serif}
+.prog{height:14px;border-radius:9px;background:rgba(5,10,30,.55);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:9px;background:repeating-linear-gradient(-45deg,#e0313b 0 10px,#f6f1e6 10px 20px);transition:width .15s}
+.icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(10,18,48,.65);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14)}
+.icon svg{width:22px;height:22px}
+.icon[aria-pressed=false]{opacity:.5}
+.icon[aria-pressed=false] .on{display:none}.icon[aria-pressed=true] .off{display:none}
+
+#bubble{position:absolute;max-width:210px;padding:8px 12px;border-radius:14px;background:#fffaf0;color:#3b2516;font-size:15px;line-height:1.3;transform:translate(-50%,-100%);pointer-events:none;opacity:0;transition:opacity .3s;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+#bubble:after{content:"";position:absolute;left:50%;bottom:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fffaf0;transform:translateX(-50%)}
+#bubble.show{opacity:1}
+#hint{position:absolute;padding:8px 14px;border-radius:20px;background:var(--gold);color:#3b2516;font-family:Jua,sans-serif;font-size:17px;transform:translate(-50%,-100%);pointer-events:none;animation:bob 1s ease-in-out infinite alternate;white-space:nowrap}
+@keyframes bob{to{margin-top:-8px}}
+
+#bar{display:flex;gap:10px;justify-content:center;align-items:center;padding:10px 14px;background:linear-gradient(#a7b8d8,#8ea2c8);border-top:3px solid #eef4fc}
+.big{position:relative;min-height:54px;padding:0 34px;border-radius:28px;background:linear-gradient(#ffd97a,#f2b632);color:#4a2a10;font-family:Jua,sans-serif;font-size:22px;box-shadow:0 4px 0 #b47a12,0 6px 14px rgba(0,0,0,.25)}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 #b47a12}
+.sec{min-height:48px;padding:0 16px;border-radius:24px;background:#16224f;color:#fff;font-family:Jua,sans-serif;font-size:16px;box-shadow:0 3px 0 #0a1230}
+.sec:disabled{opacity:.6}
+.dot{position:absolute;top:-4px;right:-2px;width:18px;height:18px;border-radius:50%;background:var(--red);border:3px solid #fff3d4;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{transform:scale(1.2)}}
+.ad{display:flex;align-items:center;justify-content:center;min-height:56px;padding:3px;padding-bottom:max(3px,env(safe-area-inset-bottom));background:#060b1e;color:#5a668a;font-size:13px}
+.ad .ph{width:min(728px,100%);height:50px;display:grid;place-items:center;border:1px dashed #2c3866;border-radius:6px}
+
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(3,6,20,.62);padding:12px}
+.modal[hidden]{display:none}
+.sheet{width:min(600px,100%);max-height:min(92vh,860px);overflow:auto;background:var(--panel);border-radius:22px;box-shadow:0 0 0 3px #2a3a78,0 20px 60px rgba(0,0,0,.5);-webkit-user-select:text;user-select:text}
+.sheet header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px 16px 10px;background:var(--panel)}
+.sheet h2{margin:0;font:32px/1.05 Jua,sans-serif;flex:1}
+.sheet .rib{font-size:22px}.sheet .rib svg{width:26px;height:26px}
+.x{width:44px;height:44px;border-radius:50%;background:var(--panel2);font-size:26px;line-height:1}
+.tabs{position:sticky;top:68px;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 16px 12px;background:var(--panel)}
+.tabs button{min-height:46px;border-radius:14px;background:var(--panel2);font-family:Jua,sans-serif;font-size:18px;color:var(--mute)}
+.tabs button.on{background:var(--red);color:#fff;box-shadow:0 3px 0 #8e1b25}
+#shopBody{padding:0 16px 20px}
+.pv{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);align-items:center;gap:4px;background:radial-gradient(ellipse at 50% 80%,#2b3f7a,#101a40);border-radius:18px;padding:10px}
+.pv figure{margin:0;text-align:center}
+.pv svg{width:100%;height:auto;display:block;aspect-ratio:4/3}
+.pv figcaption{font-size:14px;color:var(--mute);line-height:1.3}
+.pv figcaption b{display:block;color:var(--ink);font-family:Jua,sans-serif;font-weight:400;font-size:17px}
+.pv .arr{font:28px Jua,sans-serif;color:var(--gold);text-align:center}
+.pv.one{grid-template-columns:minmax(0,1fr)}
+.desc{margin:12px 2px 6px;color:var(--ink)}
+.eff{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 2px 12px;color:var(--mute);font-size:15px}
+.eff b{color:var(--gold2);font-weight:400;font-family:Jua,sans-serif}
+.buy{width:100%;min-height:56px;border-radius:16px;background:linear-gradient(#ffd97a,#f2b632);color:#4a2a10;font:22px Jua,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 0 #b47a12}
+.buy svg{width:26px;height:26px}
+.buy:disabled{background:#2a3666;color:#8d98c0;box-shadow:0 4px 0 #18224a;cursor:not-allowed}
+.buy.max{background:#2a3666;color:var(--gold2);box-shadow:none}
+.steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:16px 0 0}
+.steps li{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:14px Jua,sans-serif;background:var(--panel2);color:#6f7aa6}
+.steps li.done{background:var(--gold);color:#4a2a10}
+.steps li.next{box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold2)}
+.h3{margin:20px 2px 8px;font:22px Jua,sans-serif}
+.note{font-size:14px;color:var(--mute);margin:0 2px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:var(--panel2);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.card svg{width:100%;height:90px}
+.card .nm{font:17px Jua,sans-serif}
+.card .bn{font-size:13px;color:var(--mute)}
+.card button{min-height:44px;border-radius:12px;background:linear-gradient(#ffd97a,#f2b632);color:#4a2a10;font:16px Jua,sans-serif;display:flex;align-items:center;justify-content:center;gap:4px}
+.card button svg{width:20px;height:20px}
+.card button:disabled{background:#2a3666;color:#8d98c0}
+.card button.use{background:#2e7d4a;color:#fff}
+.card button.using{background:transparent;color:var(--gold2);box-shadow:inset 0 0 0 2px var(--gold)}
+.card.own{box-shadow:inset 0 0 0 2px rgba(242,193,78,.4)}
+.dlg{padding:22px 20px;text-align:center}
+.dlg h2{margin:0 0 8px;font:30px/1.1 Jua,sans-serif}
+.dlg p{margin:0 0 16px;color:var(--mute)}
+.dlg .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.dlg .row button{min-height:52px;padding:0 22px;border-radius:16px;font:19px Jua,sans-serif;background:var(--panel2)}
+.dlg .row button.pri{background:linear-gradient(#ffd97a,#f2b632);color:#4a2a10}
+.dlg .row button.dan{background:var(--red);color:#fff}
+.dlg .bigN{font:40px Jua,sans-serif;color:var(--gold2);display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 14px}
+.dlg .bigN svg{width:40px;height:40px}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid #26336a;text-align:left}
+.toggle button{min-width:72px;min-height:44px;border-radius:22px;background:var(--panel2);font-family:Jua,sans-serif}
+.toggle button[aria-pressed=true]{background:#2e7d4a}
+#toast{position:fixed;left:50%;top:22%;z-index:30;transform:translate(-50%,-10px);padding:12px 20px;border-radius:18px;background:rgba(10,18,48,.92);box-shadow:0 0 0 2px var(--gold);font-family:Jua,sans-serif;font-size:18px;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;max-width:92vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* SVG animation */
+.anim,.leg,.glowp,.auraP,.smoke,.flutter,.santaArm,.headbob{transform-box:fill-box}
+.twk{animation:twk 2.4s ease-in-out infinite alternate}
+@keyframes twk{0%{opacity:.25}100%{opacity:1}}
+.bulb{animation:bulb 1.3s steps(2,jump-none) infinite alternate}
+@keyframes bulb{0%{opacity:.45}100%{opacity:1}}
+.rainbow{animation:hue 4s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+.flick{animation:flick 3s ease-in-out infinite alternate}
+@keyframes flick{0%{opacity:.85}40%{opacity:1}60%{opacity:.9}100%{opacity:1}}
+.glowp{animation:glowp 1.8s ease-in-out infinite alternate;transform-origin:center}
+@keyframes glowp{0%{opacity:.55;transform:scale(.9)}100%{opacity:1;transform:scale(1.08)}}
+.auraP{animation:auraP 4s ease-in-out infinite alternate;transform-origin:center}
+@keyframes auraP{0%{opacity:.45;filter:hue-rotate(0deg)}100%{opacity:.85;filter:hue-rotate(90deg)}}
+.smoke{animation:smoke 6s linear infinite;transform-origin:center;opacity:0}
+@keyframes smoke{0%{opacity:0;transform:translate(0,0) scale(.5)}15%{opacity:.5}100%{opacity:0;transform:translate(40px,-120px) scale(2.2)}}
+.aurora{animation:aur 12s ease-in-out infinite alternate}
+@keyframes aur{0%{opacity:.08}100%{opacity:.22}}
+.flutter{animation:flut .8s ease-in-out infinite alternate;transform-origin:100% 50%}
+@keyframes flut{to{transform:rotate(8deg) scaleX(1.05)}}
+.santaArm{animation:point 1.6s ease-in-out infinite alternate;transform-origin:0% 100%}
+@keyframes point{0%{transform:rotate(-3deg)}100%{transform:rotate(5deg)}}
+.leg{transform-origin:50% 0%}
+.run .leg.a,.run .leg.d{animation:galA .3s ease-in-out infinite alternate}
+.run .leg.b,.run .leg.c{animation:galB .3s ease-in-out infinite alternate}
+@keyframes galA{0%{transform:rotate(-28deg)}100%{transform:rotate(24deg)}}
+@keyframes galB{0%{transform:rotate(24deg)}100%{transform:rotate(-28deg)}}
+.prance .leg.c{animation:prance .25s ease-in-out 2 alternate}
+@keyframes prance{to{transform:rotate(-35deg)}}
+.headbob{animation:hb 2.6s ease-in-out infinite alternate;transform-origin:30% 90%}
+@keyframes hb{to{transform:rotate(-3deg)}}
+#shadows{transition:opacity .5s}
+#treeG.shine{animation:shine 1.2s ease-out}
+@keyframes shine{0%{filter:brightness(1)}25%{filter:brightness(1.55) saturate(1.3)}100%{filter:brightness(1)}}
+.anim{transform-origin:50% 100%}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage" role="button" tabindex="0" aria-label="마차를 눌러 선물 싣기">
+    <svg id="scene" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <defs>
+        <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a1e"/><stop offset=".55" stop-color="#0f1c45"/><stop offset=".85" stop-color="#22366a"/><stop offset="1" stop-color="#34508a"/></linearGradient>
+        <linearGradient id="gGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4e0f2"/><stop offset=".5" stop-color="#b9c9e4"/><stop offset="1" stop-color="#93a8cf"/></linearGradient>
+        <linearGradient id="gAur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3cf0b0" stop-opacity="0"/><stop offset=".3" stop-color="#3cf0b0"/><stop offset=".7" stop-color="#7a7cff"/><stop offset="1" stop-color="#7a7cff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="gWarm"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".55"/><stop offset=".6" stop-color="#ffb347" stop-opacity=".18"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gGlowY"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".4" stop-color="#ffd25e" stop-opacity=".45"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gGlowR"><stop offset="0" stop-color="#ff6b6b" stop-opacity=".95"/><stop offset=".45" stop-color="#ff3030" stop-opacity=".35"/><stop offset="1" stop-color="#ff3030" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gGlowB"><stop offset="0" stop-color="#e8f8ff" stop-opacity=".9"/><stop offset=".5" stop-color="#9fdcff" stop-opacity=".3"/><stop offset="1" stop-color="#9fdcff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gMoon"><stop offset="0" stop-color="#fff6d8" stop-opacity=".55"/><stop offset=".35" stop-color="#c9d8ff" stop-opacity=".18"/><stop offset="1" stop-color="#c9d8ff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gAura"><stop offset="0" stop-color="#fff6c8" stop-opacity=".6"/><stop offset=".35" stop-color="#8affd2" stop-opacity=".3"/><stop offset=".7" stop-color="#9a8cff" stop-opacity=".18"/><stop offset="1" stop-color="#9a8cff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gWin" cx=".5" cy=".6"><stop offset="0" stop-color="#fff1b8"/><stop offset=".7" stop-color="#ffc45a"/><stop offset="1" stop-color="#e98d2a"/></radialGradient>
+        <symbol id="ribbonSym" viewBox="0 0 32 32"><path d="M16 14C10 3 1 6 3.5 13.5 5 18 12 17.5 16 14Z" fill="#e0313b"/><path d="M16 14C22 3 31 6 28.5 13.5 27 18 20 17.5 16 14Z" fill="#e0313b"/><path d="M8 9.5C9 11 11 12.5 14 13.5M24 9.5C23 11 21 12.5 18 13.5" stroke="#9e1722" stroke-width="1.4" fill="none"/><path d="M14.5 15.5 8.5 28.5 12 27.5 13.8 30.5 16.6 17ZM17.5 15.5 23.5 28.5 20 27.5 18.2 30.5 15.4 17Z" fill="#c4202b"/><circle cx="16" cy="15" r="3.6" fill="#ff5a63"/></symbol>
+      </defs>
+      <g id="bg"></g>
+      <g id="cabin"></g>
+      <g id="treeG"></g>
+      <g id="shadows"></g>
+      <g id="team">
+        <g id="sleighG" transform="translate(470 440)"><g id="slBack"></g><g id="slGifts"></g><g id="cubInSleigh"></g><g id="slFront"></g></g>
+        <g id="reins"></g>
+        <g id="deer2" transform="translate(905 556)"></g>
+        <g id="deer1" transform="translate(770 560)"></g>
+      </g>
+      <g id="pile"></g>
+      <g id="cubs"></g>
+      <g id="santa" transform="translate(245 606)"></g>
+      <g id="fx"></g>
+    </svg>
+    <canvas id="snow"></canvas>
+    <div id="fxText"></div>
+    <div id="hud">
+      <div class="hudL">
+        <div class="rib"><svg viewBox="0 0 32 32"><use href="#ribbonSym"/></svg><b id="ribN">0</b></div>
+        <div class="sub"><span>선물당 <b id="perG">+1</b></span><span id="autoR"></span><span id="boostT"></span></div>
+      </div>
+      <div class="hudC">
+        <div class="wlabel"><b id="wN">1번째 마차</b><span id="wG">선물 0 / 20</span></div>
+        <div class="prog"><i id="wBar"></i></div>
+      </div>
+      <div class="hudR">
+        <button class="icon" id="bMusic" aria-pressed="true" aria-label="배경음악"><svg viewBox="0 0 24 24" fill="#fff"><path d="M9 17.5V5l11-2v12.5" stroke="#fff" stroke-width="2" fill="none"/><circle cx="6.5" cy="17.5" r="3"/><circle cx="17.5" cy="15.5" r="3"/><path class="off" d="M3 3l18 18" stroke="#ff7070" stroke-width="2.5"/></svg></button>
+        <button class="icon" id="bSfx" aria-pressed="true" aria-label="효과음"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none"/><path class="off" d="M15 9l6 6M21 9l-6 6" stroke="#ff7070" stroke-width="2.5"/></svg></button>
+      </div>
+    </div>
+    <div id="bubble"></div>
+    <div id="hint" hidden>마차를 눌러 선물을 실어요!</div>
+  </div>
+  <div id="bar">
+    <button id="bShop" class="big">강화<i class="dot" id="shopDot" hidden></i></button>
+    <button id="bBonus" class="sec">광고 보고 리본 2배</button>
+    <button id="bMenu" class="sec" aria-label="설정">설정</button>
+  </div>
+  <!-- 배너 광고 자리: AdSense 승인 후 .ph 를 아래 코드로 교체
+    <ins class="adsbygoogle" style="display:inline-block;width:320px;height:50px" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="0000000000"></ins>
+    <script>(adsbygoogle=window.adsbygoogle||[]).push({});</script> -->
+  <div class="ad" id="adBottom"><div class="ph">광고 영역 · 배너 320×50 / 728×90</div></div>
+</div>
+
+<div id="shop" class="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shopT">
+    <header><h2 id="shopT">강화</h2><div class="rib"><svg viewBox="0 0 32 32"><use href="#ribbonSym"/></svg><b id="shopRib">0</b></div><button class="x" id="shopX" aria-label="닫기">×</button></header>
+    <nav class="tabs"><button data-tab="sl" class="on">마차</button><button data-tab="rd">루돌프</button><button data-tab="tree">트리</button></nav>
+    <div id="shopBody"></div>
+  </div>
+</div>
+<div id="dialog" class="modal" hidden><div class="sheet dlg" role="dialog" aria-modal="true" id="dlgBox"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* =========================================================
+   설정값 (밸런스) — 숫자만 바꾸면 난이도 조절 가능
+   ========================================================= */
+const CFG={
+  req:n=>20*n+10*(n-1)**2,          // n번째 마차에 실어야 할 선물: 20, 50, 100, 170, 260 …
+  base:n=>n,                         // n번째 마차의 선물 1개당 기본 리본: +1, +2, +3 …
+  sleighCost:[0,30,54,110,240,570,1500,4200,12000,40000,140000,490000,1900000,7400000,31000000],
+  deerCost:[0,60,110,220,480,1100,3000,8300,25000,80000,270000,980000,3700000,15000000,62000000],
+  sleighMult:L=>1+0.3*L,             // 마차: 선물당 리본 배수
+  auto:[0,0.3,0.6,1,1.5,2,3,4,5,6.5,8,10,12,15,18], // 루돌프: 초당 자동 적재
+  departBonus:L=>0.25+0.05*L,        // 루돌프: 출발 보너스 비율
+  ornBonus:0.1,                      // 트리 장식 1개당 +10%
+  critChance:.04,critMult:10,        // 황금 선물
+  treeChance:.03,                    // 클릭 시 트리가 반짝일 확률
+  offlineCap:7200,offlineRate:.5,    // 자리 비움 보상 (최대 2시간, 50%)
+  boostSec:180                       // 광고 보상: 3분 2배
+};
+const SLEIGH=[
+  ['낡은 나무 수레','삐걱거리는 헌 나무 수레. 판자 한 장이 부러져 있어요.'],
+  ['손질한 나무 수레','부러진 판자를 갈고 쇠 썰매날을 달았어요.'],
+  ['빨간 페인트 수레','반들반들한 크리스마스 빨강으로 칠했어요.'],
+  ['금테 두른 수레','가장자리에 금빛 테두리를 둘렀어요.'],
+  ['진짜 산타 썰매','둥근 등받이와 말린 금빛 썰매날! 드디어 썰매다운 모습이에요.'],
+  ['호랑가시 썰매','테두리를 따라 호랑가시 잎과 빨간 열매를 엮었어요.'],
+  ['반짝이 전구 썰매','알록달록한 전구가 반짝반짝 깜빡여요.'],
+  ['벨벳 방울 썰매','보라 벨벳 쿠션과 금방울 세 개를 달았어요.'],
+  ['리본 리스 썰매','앞머리에 큰 빨간 리본, 옆면엔 리스를 걸었어요.'],
+  ['캔디케인 썰매','앞뒤에 커다란 캔디케인 기둥을 세웠어요.'],
+  ['버건디 왕실 썰매','깊은 버건디 빛깔에 금빛 넝쿨무늬를 새겼어요.'],
+  ['랜턴 썰매','따뜻한 불빛의 랜턴 두 개가 밤길을 밝혀요.'],
+  ['별빛 썰매','앞머리 꼭대기에 빛나는 별, 주위엔 반짝이가 맴돌아요.'],
+  ['눈꽃 마법 썰매','밤하늘 같은 남색 몸체에 빛나는 눈꽃 문양이 새겨졌어요.'],
+  ['오로라 황금 썰매','황금빛 몸체를 오로라가 감싸는 전설의 썰매.']
+];
+const DEER=[
+  ['수수한 루돌프','아직 아무 장식도 없는 수수한 루돌프예요.'],
+  ['빨간 코 루돌프','코가 빨갛게 빛나기 시작했어요!'],
+  ['방울 목걸이','가죽 목걸이에 금방울을 달았어요.'],
+  ['빨간 목도리','포근한 빨간 목도리가 바람에 나풀거려요.'],
+  ['뿔 오너먼트','뿔 끝마다 빨강·금색 방울 장식을 걸었어요.'],
+  ['뿔 꼬마전구','뿔에 꼬마전구를 칭칭 감았어요.'],
+  ['초록 스웨터','눈꽃무늬 초록 스웨터를 입었어요.'],
+  ['산타 모자','뿔 사이에 산타 모자를 썼어요.'],
+  ['캐러멜빛 털','털 색이 따뜻한 캐러멜빛으로 바뀌었어요.'],
+  ['황금 방울 마구','금빛 마구와 방울을 줄지어 달았어요.'],
+  ['은빛 털','눈처럼 하얀 은빛 털로 바뀌었어요.'],
+  ['벨벳 망토','금테 두른 빨간 벨벳 망토를 둘렀어요.'],
+  ['황금 뿔','뿔이 황금빛으로 빛나요.'],
+  ['별빛 뿔','뿔 끝에 작은 별이 반짝여요.'],
+  ['오로라 루돌프','오로라 빛 털과 황금 발굽, 전설의 루돌프!']
+];
+const SKINS=[
+  {name:'초록 트리',cost:0,bonus:0,f:'#1f6b3c',d:'#134a29',h:'#3a9a58'},
+  {name:'눈 덮인 트리',cost:10000,bonus:.1,f:'#1f6b3c',d:'#134a29',h:'#3a9a58',snow:1},
+  {name:'하얀 트리',cost:90000,bonus:.15,f:'#e9f0f7',d:'#b9c9dc',h:'#ffffff'},
+  {name:'황금 트리',cost:800000,bonus:.2,f:'#d9a93a',d:'#a87a1c',h:'#f8d985'},
+  {name:'분홍 트리',cost:9000000,bonus:.25,f:'#f2a6c2',d:'#d27798',h:'#ffd6e4'},
+  {name:'얼음 수정 트리',cost:90000000,bonus:.3,f:'#a6def4',d:'#62aed6',h:'#effcff',crystal:1}
+];
+const ORNS=[
+  ['빨간 오너먼트',2000,'반짝이는 빨강·금·파랑 방울'],
+  ['금빛 갈랜드',6000,'트리를 감싸는 금빛 리본 줄'],
+  ['반짝이 전구',15000,'알록달록 깜빡이는 전구 줄'],
+  ['캔디케인',50000,'달콤한 줄무늬 캔디케인'],
+  ['진저브레드 쿠키',160000,'하얀 아이싱 진저브레드맨'],
+  ['눈송이 장식',550000,'반짝이는 눈송이 오너먼트'],
+  ['트리 밑 선물 더미',2000000,'트리 아래 쌓인 선물 상자들'],
+  ['꼭대기 큰 별',7500000,'트리 꼭대기에서 빛나는 황금별'],
+  ['은방울',30000000,'딸랑이는 은빛 종 장식'],
+  ['오로라 전구',120000000,'무지갯빛으로 변하는 마법 전구와 오라']
+];
+const LINES=['호호호! 조금만 더 힘내!','그 선물은 오른쪽 칸에!','착한 아이 명단이 길구나~','루돌프들, 준비됐지?','명단 확인 완료!','오늘 밤 안에 다 실어야 해!','잘하고 있어, 꼬마 요정들!','눈이 펑펑, 배달하기 딱 좋은 밤!'];
+
+/* ===== 상태 & 저장 ===== */
+const KEY='santaBearSleigh.v1';
+const DEF={v:1,rib:0,life:0,n:1,gifts:0,sl:0,rd:0,skin:0,skins:[1,0,0,0,0,0],orn:[0,0,0,0,0,0,0,0,0,0],music:1,sfx:1,last:0,clicks:0,boostUntil:0};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S=clone(DEF);
+function fromData(d){const s=Object.assign(clone(DEF),d||{});s.skins=DEF.skins.map((v,i)=>(d&&d.skins&&d.skins[i])?1:v);s.orn=DEF.orn.map((v,i)=>(d&&d.orn&&d.orn[i])?1:0);return s}
+function loadLS(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v===1)return fromData(d)}catch(e){}return null}
+function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.random()*(b-a);
+function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function fmt(x){x=Math.floor(x+1e-9);if(x<10000)return x.toLocaleString('ko-KR');for(const[s,v]of[['경',1e16],['조',1e12],['억',1e8],['만',1e4]])if(x>=v){const q=x/v;return(q>=1000?Math.floor(q).toLocaleString('ko-KR'):q>=100?Math.floor(q):q.toFixed(q>=10?1:2).replace(/\.?0+$/,''))+s}}
+function fmtD(x){return x<100&&Math.abs(x-Math.round(x))>1e-6?(Math.round(x*10)/10).toString():fmt(x)}
+
+/* ===== 경제 ===== */
+const skinBonus=()=>SKINS.reduce((a,k,i)=>a+(S.skins[i]?k.bonus:0),0);
+const ornCount=()=>S.orn.reduce((a,b)=>a+b,0);
+const boosted=()=>Date.now()<S.boostUntil;
+const mult=()=>CFG.sleighMult(S.sl)*(1+skinBonus())*(1+CFG.ornBonus*ornCount())*(boosted()?2:1);
+const perGift=()=>CFG.base(S.n)*mult();
+const autoRate=()=>CFG.auto[S.rd];
+function addRib(x){S.rib+=x;S.life+=x}
+
+/* =========================================================
+   그림 (SVG)
+   ========================================================= */
+const star4=r=>`M0,${-r}L${r*.22},${-r*.22}L${r},0L${r*.22},${r*.22}L0,${r}L${-r*.22},${r*.22}L${-r},0L${-r*.22},${-r*.22}Z`;
+const star5=(cx,cy,r,ri)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?ri:r;d+=(i?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+','+(cy+Math.sin(a)*rr).toFixed(1)}return d+'Z'};
+const GIFTC=[['#d63b3b','#f7d774'],['#2e8b57','#fbe9c6'],['#3a6fd8','#ffffff'],['#f0c040','#c0392b'],['#8e44ad','#f7d774'],['#f6f2ea','#d63b3b'],['#e86fa0','#fff3c4']];
+function gift(x,y,w,h,c,extra=''){const[a,b]=c,cx=x+w/2;return`<g ${extra}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${a}"/><rect x="${x}" y="${y}" width="${w}" height="${h*.28}" rx="3" fill="#fff" opacity=".12"/><rect x="${cx-3}" y="${y}" width="6" height="${h}" fill="${b}"/><rect x="${x}" y="${y+h/2-3}" width="${w}" height="6" fill="${b}"/><ellipse cx="${cx-5}" cy="${y-3}" rx="5.5" ry="3.6" fill="none" stroke="${b}" stroke-width="2.6" transform="rotate(-25 ${cx-5} ${y-3})"/><ellipse cx="${cx+5}" cy="${y-3}" rx="5.5" ry="3.6" fill="none" stroke="${b}" stroke-width="2.6" transform="rotate(25 ${cx+5} ${y-3})"/></g>`}
+function pine(x,base,h,fill,snow,op=1){let s=`<g opacity="${op}">`;for(let t=0;t<3;t++){const top=base-h+t*h*.27,bot=top+h*.46,w=h*(.2+t*.1);s+=`<path d="M${x},${top}L${x+w},${bot}L${x-w},${bot}Z" fill="${fill}"/>`;if(snow)s+=`<path d="M${x},${top}L${x-w*.55},${top+(bot-top)*.55}L${x-w*.1},${top+(bot-top)*.42}L${x+w*.3},${top+(bot-top)*.5}Z" fill="${snow}"/>`}return s+`<rect x="${x-h*.03}" y="${base-h*.08}" width="${h*.06}" height="${h*.1}" fill="${fill}"/></g>`}
+
+function drawBG(){
+  const r=rng(11);let s=`<rect x="-900" y="-900" width="2800" height="1340" fill="url(#gSky)"/>`;
+  s+=`<path class="aurora" d="M-300,170C0,60 300,210 560,110S1000,140 1400,60" stroke="url(#gAur)" stroke-width="70" fill="none" stroke-linecap="round"/>`;
+  for(let i=0;i<150;i++){const x=-850+r()*2700,y=-850+r()*1160;if(y>330)continue;const rr=r()*1.4+.5;s+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rr.toFixed(1)}" fill="#fff" class="twk" style="animation-delay:${(-r()*3).toFixed(2)}s;animation-duration:${(1.6+r()*2.5).toFixed(1)}s"/>`}
+  s+=`<circle cx="840" cy="95" r="120" fill="url(#gMoon)"/><circle cx="840" cy="95" r="34" fill="#fdf6dc"/><circle cx="828" cy="86" r="6" fill="#efe4c2"/><circle cx="851" cy="104" r="8" fill="#efe4c2"/><circle cx="846" cy="80" r="3.5" fill="#efe4c2"/>`;
+  s+=`<path d="M-900,410L-700,330L-560,380L-420,300L-260,370L-120,320L40,385L160,330L300,380L520,310L700,375L860,320L1020,370L1180,300L1340,360L1520,320L1700,380L1900,330L1900,420L-900,420Z" fill="#26386a"/>`;
+  s+=`<path d="M-420,300L-380,322L-400,320L-440,316ZM520,310L555,332L530,328L495,330ZM1180,300L1210,322L1185,318L1155,322ZM160,330L190,348L165,346L140,350Z" fill="#9fb2d8" opacity=".7"/>`;
+  for(let x=-880;x<1880;x+=24+r()*14)s+=pine(x,410+r()*6,52+r()*40,'#1c2c58','#5f78ad',.95);
+  for(let x=-870;x<1880;x+=36+r()*30)s+=pine(x,422+r()*6,80+r()*55,'#122046','#c3d2ec');
+  s+=`<path d="M-900,418C-500,405 -200,420 100,414C400,408 650,420 900,412C1200,404 1500,418 1900,410L1900,700L-900,700Z" fill="url(#gGround)"/>`;
+  s+=`<ellipse cx="190" cy="452" rx="260" ry="55" fill="url(#gWarm)"/>`;
+  s+=`<path d="M-900,598C-600,580 -300,600 0,592C250,586 500,604 760,594C1100,582 1500,600 1900,590L1900,700L-900,700Z" fill="#e7eef9" opacity=".75"/>`;
+  for(let i=0;i<40;i++){const x=-850+r()*2700,y=430+r()*170;s+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(10+r()*30).toFixed(0)}" ry="${(2+r()*3).toFixed(1)}" fill="#fff" opacity=".35"/>`}
+  s+=pine(-80,600,260,'#0f1d40','#dfe8f6')+pine(1090,604,280,'#0f1d40','#dfe8f6')+pine(1210,590,200,'#0f1d40','#dfe8f6');
+  $('bg').innerHTML=s;
+}
+
+function drawCabin(){
+  let s=`<g transform="translate(40 180)">`;
+  // 창문 빛줄기
+  s+=`<path d="M25,275L85,275L170,335L-60,335Z" fill="#ffcf6b" opacity=".13"/><path d="M175,275L235,275L330,335L120,335Z" fill="#ffcf6b" opacity=".13"/>`;
+  s+=`<rect x="180" y="30" width="34" height="70" fill="#6f6a78"/><rect x="176" y="26" width="42" height="10" rx="3" fill="#8a8594"/><path d="M174,26C182,14 210,14 220,26Z" fill="#f2f7ff"/>`;
+  for(let i=0;i<3;i++)s+=`<circle cx="197" cy="14" r="${10+i*3}" fill="#c9d3e8" class="smoke" style="animation-delay:${-i*2}s"/>`;
+  s+=`<path d="M0,128L130,32L260,128Z" fill="#5a3620"/>`;
+  for(let i=0;i<5;i++)s+=`<path d="M${130-(i+1)*20},${50+i*16}L${130+(i+1)*20},${50+i*16}" stroke="#4a2b18" stroke-width="2"/>`;
+  s+=`<circle cx="130" cy="88" r="15" fill="#3a2414"/><circle cx="130" cy="88" r="12" fill="url(#gWin)" class="flick"/><path d="M118,88H142M130,76V100" stroke="#3a2414" stroke-width="3"/>`;
+  for(let i=0;i<8;i++){const y=125+i*17;s+=`<rect x="-8" y="${y}" width="276" height="16" rx="8" fill="${i%2?'#6e4429':'#7a4c2e'}"/><path d="M0,${y+5}H260" stroke="#5c381f" stroke-width="1.5" opacity=".6"/><circle cx="-6" cy="${y+8}" r="8" fill="#b07f50"/><circle cx="-6" cy="${y+8}" r="4" fill="none" stroke="#8a5e36" stroke-width="1.2"/><circle cx="266" cy="${y+8}" r="8" fill="#b07f50"/><circle cx="266" cy="${y+8}" r="4" fill="none" stroke="#8a5e36" stroke-width="1.2"/>`}
+  // 창문 두 개
+  for(const wx of[22,178]){s+=`<rect x="${wx-6}" y="158" width="72" height="66" rx="4" fill="#3a2414"/><rect x="${wx}" y="164" width="60" height="54" fill="url(#gWin)" class="flick" style="animation-delay:${wx/-90}s"/><path d="M${wx+30},164V218M${wx},191H${wx+60}" stroke="#3a2414" stroke-width="4"/><path d="M${wx-10},224H${wx+70}" stroke="#4a2b18" stroke-width="7" stroke-linecap="round"/><path d="M${wx-10},221C${wx+10},214 ${wx+50},214 ${wx+70},221Z" fill="#f2f7ff"/>`}
+  s+=`<rect x="${178+8}" y="196" width="6" height="16" fill="#f6efe0"/><circle cx="${178+11}" cy="193" r="3" fill="#ffe08a" class="flick"/>`;
+  // 문
+  s+=`<rect x="104" y="166" width="52" height="96" rx="5" fill="#3a2414"/><rect x="109" y="171" width="42" height="91" rx="3" fill="#5b371e"/>`;
+  for(let i=0;i<3;i++)s+=`<path d="M${109+i*14+14},171V262" stroke="#4a2b18" stroke-width="2"/>`;
+  s+=`<circle cx="145" cy="220" r="3" fill="#e0b84f"/><circle cx="130" cy="196" r="14" fill="none" stroke="#2c7a46" stroke-width="7"/><circle cx="121" cy="188" r="2.4" fill="#e3262f"/><circle cx="139" cy="203" r="2.4" fill="#e3262f"/><circle cx="125" cy="207" r="2.4" fill="#e3262f"/><path d="M124,210L130,206L136,210L133,218L130,212L127,218Z" fill="#d6283a"/>`;
+  s+=`<rect x="160" y="196" width="10" height="14" rx="2" fill="#2b2b2b"/><circle cx="165" cy="203" r="4" fill="#ffd36b" class="flick"/><circle cx="165" cy="203" r="24" fill="url(#gGlowY)" opacity=".6" class="flick"/>`;
+  // 지붕 + 눈
+  s+=`<path d="M-34,132L130,20L294,132L282,140L130,36L-22,140Z" fill="#3b2a2a"/>`;
+  s+=`<path d="M-40,134L130,14L300,134C292,146 276,138 268,146C258,136 240,150 226,141C210,152 196,138 180,147C164,138 150,152 134,143C118,153 104,139 88,147C72,138 58,150 44,142C28,152 16,138 0,146C-14,140 -26,146 -40,134Z" fill="#eef4fc"/>`;
+  s+=`<path d="M300,134C292,146 276,138 268,146L268,154C272,150 276,152 278,146Z" fill="#eef4fc"/>`;
+  // 처마 전구
+  const cols=['#ff5a5a','#ffd35a','#5aff8a','#5ab4ff'];
+  for(let i=0;i<14;i++){const x=-14+i*21,y=150+Math.sin(i*1.4)*2;s+=`<circle cx="${x}" cy="${y}" r="3.6" fill="${cols[i%4]}" class="bulb" style="animation-delay:${-(i%3)*.4}s"/>`}
+  s+=`<path d="M-14,148Q120,156 260,148" stroke="#1a1a1a" stroke-width="1" fill="none"/>`;
+  s+=`<path d="M-20,262C20,250 80,256 110,262L-20,266ZM150,262C200,254 250,252 280,262Z" fill="#f2f7ff"/><rect x="96" y="258" width="68" height="8" rx="3" fill="#6b5a4a"/>`;
+  $('cabin').innerHTML=s+'</g>';
+}
+
+/* --- 트리 --- */
+const TT=[[105,190,58],[150,255,92],[205,330,122],[265,420,150]],TCX=450;
+function tierPath(cx,ty,by,w){let d=`M${cx},${ty}L${cx+w},${by}`;const n=Math.max(4,Math.round(w/22)),seg=2*w/n;for(let i=0;i<n;i++){const x1=cx+w-seg*(i+1);d+=`Q${(x1+seg/2).toFixed(1)},${by+12} ${x1.toFixed(1)},${by}`}return d+'Z'}
+function wAt(y){let w=0;for(const[ty,by,tw]of TT)if(y>=ty&&y<=by)w=Math.max(w,tw*(y-ty)/(by-ty));return w}
+const SPOTS=(()=>{const r=rng(5),a=[];for(let y=150,row=0;y<=402;y+=19,row++){const w=wAt(y)*.78;const n=Math.max(1,Math.floor(2*w/30));for(let i=0;i<=n;i++){const x=TCX-w+(2*w)*(i+(row%2?.5:0))/(n+(row%2?1:0)||1);if(Math.abs(x-TCX)<=w)a.push([x+(r()-.5)*6,y+(r()-.5)*6])}}for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
+function swoop(y,dir){const y2=y+26,xl=TCX-wAt(y)*.95,xr=TCX+wAt(y2)*.95;return dir?[xl,y,TCX,y+34,xr,y2]:[xr,y,TCX,y+34,xl,y2]}
+const qpt=(p,t)=>[(1-t)**2*p[0]+2*(1-t)*t*p[2]+t*t*p[4],(1-t)**2*p[1]+2*(1-t)*t*p[3]+t*t*p[5]];
+function treeSVG(skin,orn){
+  const K=SKINS[skin];let s='';
+  if(orn[9])s+=`<ellipse cx="450" cy="270" rx="250" ry="220" fill="url(#gAura)" class="auraP"/>`;
+  else if(K.crystal)s+=`<ellipse cx="450" cy="270" rx="220" ry="200" fill="url(#gGlowB)" opacity=".5"/>`;
+  s+=`<ellipse cx="450" cy="448" rx="120" ry="10" fill="#0b1a3a" opacity=".22"/><rect x="438" y="408" width="24" height="40" rx="4" fill="#5a3a22"/>`;
+  for(let i=TT.length-1;i>=0;i--){const[ty,by,w]=TT[i];
+    s+=`<path d="${tierPath(TCX,ty,by,w)}" fill="${K.f}" ${K.crystal?'opacity=".9" stroke="#effcff" stroke-width="1.5"':''}/>`;
+    s+=`<path d="M${TCX},${ty}L${TCX+w},${by}L${TCX+w*.12},${by}Z" fill="${K.d}" opacity=".55"/>`;
+    s+=`<path d="M${TCX},${ty}L${TCX-w},${by}L${TCX-w*.5},${by}Z" fill="#ffcf6b" opacity=".07"/>`;
+    for(let k=1;k<4;k++){const yy=ty+(by-ty)*k/4,ww=w*k/4;s+=`<path d="M${TCX-ww*.9},${yy+6}Q${TCX-ww*.45},${yy-3} ${TCX-ww*.08},${yy+4}M${TCX+ww*.1},${yy+5}Q${TCX+ww*.5},${yy-2} ${TCX+ww*.88},${yy+7}" stroke="${K.h}" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>`}
+    if(K.snow){let d=`M${TCX+w},${by}`;const n=Math.max(4,Math.round(w/22)),seg=2*w/n;for(let j=0;j<n;j++){const x1=TCX+w-seg*(j+1);d+=`Q${x1+seg/2},${by+12} ${x1},${by}`}s+=`<path d="${d}" stroke="#f4f8ff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M${TCX},${ty+2}L${TCX-w*.95},${by-2}" stroke="#f4f8ff" stroke-width="5" opacity=".85" stroke-linecap="round"/>`;
+      for(let k=0;k<5;k++){const yy=ty+(by-ty)*(.3+k*.13),xx=TCX+(k%2?1:-1)*wAt(yy)*(.2+k*.12);s+=`<ellipse cx="${xx}" cy="${yy}" rx="7" ry="3" fill="#f4f8ff"/>`}}
+    if(K.crystal)for(let k=0;k<6;k++){const yy=ty+(by-ty)*(.2+k*.13),xx=TCX+(k%2?1:-1)*wAt(yy)*.5;s+=`<path d="${star4(5)}" transform="translate(${xx} ${yy})" fill="#fff" class="twk" style="animation-delay:${-k*.5}s"/>`}
+  }
+  if(orn[6]){[[368,426,30,24],[400,422,34,28],[436,428,26,20],[470,424,32,26],[505,430,28,20],[386,404,26,20]].forEach((g,i)=>s+=gift(g[0],g[1],g[2],g[3],GIFTC[(i+2)%GIFTC.length]))}
+  if(orn[1])[175,240,305,372].forEach((y,i)=>{const p=swoop(y,i%2);s+=`<path d="M${p[0]},${p[1]}Q${p[2]},${p[3]} ${p[4]},${p[5]}" stroke="#f6cf57" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${p[0]},${p[1]}Q${p[2]},${p[3]} ${p[4]},${p[5]}" stroke="#fff3b8" stroke-width="2" stroke-dasharray="2 7" fill="none"/>`});
+  const sp=(a,b)=>SPOTS.slice(a,b);
+  if(orn[0])sp(0,11).forEach(([x,y],i)=>{const c=['#d62f3a','#f2c14e','#3a7bd5','#d62f3a','#e8e8f0'][i%5];s+=`<path d="M${x},${y-10}V${y-6}" stroke="#ddd" stroke-width="1"/><circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x-2.5}" cy="${y-2.5}" r="2.2" fill="#fff" opacity=".7"/>`});
+  if(orn[3])sp(11,18).forEach(([x,y])=>{const d=`M${x},${y+10}L${x},${y-4}Q${x},${y-10} ${x+5},${y-10}Q${x+10},${y-10} ${x+10},${y-5}`;s+=`<path d="${d}" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#e3262f" stroke-width="4" stroke-dasharray="3 3" fill="none"/>`});
+  if(orn[4])sp(18,24).forEach(([x,y])=>{s+=`<g transform="translate(${x} ${y})"><circle cy="-7" r="4.5" fill="#b8743d"/><path d="M-8,-3H8L5,1L4,9L1,9L0,5L-1,9L-4,9L-5,1Z" fill="#b8743d"/><path d="M-6,-2H-3M3,-2H6" stroke="#fff" stroke-width="1.2"/><circle cy="2" r="1" fill="#fff"/><circle cx="-1.6" cy="-8" r=".9" fill="#3a2414"/><circle cx="1.6" cy="-8" r=".9" fill="#3a2414"/></g>`});
+  if(orn[5])sp(24,32).forEach(([x,y],i)=>{s+=`<g transform="translate(${x} ${y})" class="twk" style="animation-delay:${-i*.4}s"><path d="M0,-8V8M-7,-4L7,4M-7,4L7,-4M-2,-6L0,-4L2,-6M-2,6L0,4L2,6" stroke="#eaf6ff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle r="1.8" fill="#bfe4ff"/></g>`});
+  if(orn[8])sp(32,38).forEach(([x,y])=>{s+=`<g transform="translate(${x} ${y})"><path d="M0,-9C5,-9 6,-4 6,0C6,3 8,5 9,6H-9C-8,5 -6,3 -6,0C-6,-4 -5,-9 0,-9Z" fill="#dfe5ee" stroke="#9aa6b8" stroke-width="1"/><circle cy="7.5" r="2" fill="#8a94a6"/><path d="M-3,-11L0,-9L3,-11" stroke="#d6283a" stroke-width="2.2" fill="none"/></g>`});
+  const bulbs=(ys,cls,cols)=>ys.forEach((y,k)=>{const p=swoop(y,k%2);s+=`<path d="M${p[0]},${p[1]}Q${p[2]},${p[3]} ${p[4]},${p[5]}" stroke="#16301f" stroke-width="1.2" fill="none" opacity=".7"/>`;for(let t=.06;t<.96;t+=.088){const[x,yy]=qpt(p,t),c=cols[Math.round(t*11+k)%cols.length];s+=`<g class="${cls}" style="animation-delay:${-((t*7+k)%1.3).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${(yy+3).toFixed(1)}" r="8" fill="${c}" opacity=".3"/><circle cx="${x.toFixed(1)}" cy="${(yy+3).toFixed(1)}" r="3.6" fill="${c}"/></g>`}});
+  if(orn[2])bulbs([150,208,272,342,398],'bulb',['#ff5a5a','#ffd35a','#5aff8a','#5ab4ff']);
+  if(orn[9])bulbs([182,248,318,384],'rainbow',['#ff6bd6','#6bffe8','#fff46b','#8a7bff']);
+  if(orn[7])s+=`<circle cx="450" cy="98" r="60" fill="url(#gGlowY)" class="glowp"/><path d="${star5(450,98,27,11)}" fill="#ffd84d" stroke="#f0a81c" stroke-width="2.5" stroke-linejoin="round"/><path d="${star5(450,98,12,5)}" fill="#fff6c0"/>`;
+  else s+=`<path d="M450,96L454,108L446,108Z" fill="${K.f}"/>`;
+  return s;
+}
+function renderTree(){$('treeG').innerHTML=treeSVG(S.skin,S.orn)}
+
+/* --- 마차 --- */
+const bz=(t,p)=>{const u=1-t;return[u*u*u*p[0]+3*u*u*t*p[2]+3*u*t*t*p[4]+t*t*t*p[6],u*u*u*p[1]+3*u*u*t*p[3]+3*u*t*t*p[5]+t*t*t*p[7]]};
+const TOP=[-6,2,40,22,150,24,205,2];
+function caneSVG(d){return`<path d="${d}" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#e3262f" stroke-width="7" stroke-dasharray="5 5" fill="none"/>`}
+function sleighParts(L){
+  let back='',front='';
+  if(L<4){
+    const P=L===0?['#81705e','#736250','#4a3f33','#5e4f40']:L===1?['#a36d41','#95623a','#5a3a22','#7d5030']:['#c0392b','#ad3127','#6e1f18','#8e2a20'];
+    back+=`<rect x="4" y="-8" width="210" height="34" rx="3" fill="${P[2]}"/><rect x="2" y="-16" width="10" height="44" rx="2" fill="${P[3]}"/><rect x="206" y="-16" width="10" height="44" rx="2" fill="${P[3]}"/>`;
+    if(L===0)back+=`<path d="M206,-16L216,-16L216,-4L210,-10Z" fill="${P[2]}"/>`;
+    const run=L===0?`<path d="M0,99H200Q222,99 228,84" stroke="#5e4c3c" stroke-width="10" fill="none" stroke-linecap="round"/>`:`<path d="M-4,101H196Q232,101 234,76Q235,63 223,66" stroke="#aab3bd" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    for(const x of[22,104,188])front+=`<rect x="${x}" y="74" width="9" height="${L===0?22:24}" fill="${L===0?'#5e4c3c':'#8d969f'}"/>`;
+    front+=run;
+    for(let i=0;i<4;i++){const y=14+i*16;if(L===0&&i===1){front+=`<path d="M0,${y}H120L128,${y+6}L122,${y+15}H0Z" fill="${P[0]}"/><path d="M150,${y+2}L218,${y}V${y+15}H146L152,${y+8}Z" fill="${P[1]}"/>`;continue}front+=`<rect x="0" y="${y}" width="218" height="15" rx="2" fill="${i%2?P[1]:P[0]}"/>`}
+    for(const x of[2,104,206])front+=`<rect x="${x}" y="10" width="11" height="68" rx="2" fill="${P[3]}"/>`;
+    if(L===0)front+=`<path d="M30,20L60,22M80,52L118,50M160,36L190,38M40,68L52,60" stroke="#3a3027" stroke-width="1.5"/><rect x="58" y="46" width="34" height="14" fill="#998672" transform="rotate(-6 75 53)"/><circle cx="62" cy="49" r="1.5" fill="#6b4a2a"/><circle cx="88" cy="47" r="1.5" fill="#6b4a2a"/>`;
+    else for(const x of[7,109,211])for(const y of[18,50,70])front+=`<circle cx="${x}" cy="${y}" r="1.8" fill="${L===1?'#c9ccd1':'#f2c14e'}"/>`;
+    if(L>=3)front+=`<rect x="-2" y="8" width="222" height="6" rx="3" fill="#f2c14e"/><rect x="-2" y="74" width="222" height="5" rx="2.5" fill="#f2c14e"/><circle cx="7" cy="11" r="5" fill="#ffd97a"/><circle cx="211" cy="11" r="5" fill="#ffd97a"/>`;
+    front+=`<path d="M216,48L240,58" stroke="${P[3]}" stroke-width="6" stroke-linecap="round"/>`;
+    return{back,front};
+  }
+  const C=L>=14?{b:'#e9b52f',d:'#b8861a',t:'#c0392b',r:'#fff1b8'}:L>=13?{b:'#1f3c88',d:'#132a66',t:'#dfe8f5',r:'#dfe8f5'}:L>=10?{b:'#8e1b3b',d:'#5e1027',t:'#f2c14e',r:'#f2c14e'}:{b:'#c0392b',d:'#8e2a20',t:'#f2c14e',r:'#e0b84f'};
+  if(L>=14)back+=`<ellipse cx="120" cy="20" rx="190" ry="110" fill="url(#gAura)" class="auraP"/>`;
+  if(L>=9)back+=caneSVG('M-8,60L-8,-84Q-8,-100 6,-100Q20,-100 20,-86');
+  if(L>=11)back+=`<path d="M20,-86V-78" stroke="#333" stroke-width="1.5"/><circle cx="20" cy="-62" r="28" fill="url(#gGlowY)" class="flick"/><rect x="13" y="-78" width="14" height="20" rx="3" fill="#2b2b2b"/><rect x="15.5" y="-75" width="9" height="14" rx="2" fill="#ffd27a" class="flick"/>`;
+  back+=`<path d="M2,40L2,-36Q2,-58 26,-58L54,-58Q72,-58 68,-36L62,30Z" fill="${C.b}" stroke="${C.t}" stroke-width="4" stroke-linejoin="round"/><path d="M12,30L12,-30Q12,-46 28,-46L50,-46Q58,-46 57,-34L52,30Z" fill="${C.d}" opacity=".55"/>`;
+  if(L>=7)back+=`<rect x="10" y="-40" width="50" height="62" rx="14" fill="#6b1e5a"/><rect x="10" y="-40" width="50" height="62" rx="14" fill="none" stroke="#f2c14e" stroke-width="2"/><path d="M14,-30L56,12M14,-6L40,20M30,-40L56,-14M56,-30L14,12M56,-6L30,20M40,-40L14,-14" stroke="#8a3478" stroke-width="2" opacity=".8"/>`;
+  back+=`<path d="M10,14C60,26 150,26 205,6L205,32L10,32Z" fill="${C.d}"/>`;
+  // 앞면
+  front+=`<path d="M-10,112L195,112C240,112 256,90 253,70C251,56 236,56 237,68" stroke="${C.r}" stroke-width="6.5" fill="none" stroke-linecap="round"/>`;
+  for(const[a,b]of[[30,22],[110,104],[180,186]])front+=`<path d="M${a},90L${b},112" stroke="${C.r}" stroke-width="5"/>`;
+  front+=`<path d="M-6,2C40,22 150,24 205,2C222,-6 238,-6 246,6C252,16 246,30 232,30L226,48C218,78 200,92 170,92L18,92C0,92 -8,80 -8,64Z" fill="${C.b}"/>`;
+  front+=`<path d="M-8,64C-8,80 0,92 18,92L170,92C200,92 218,78 226,48L222,62C190,74 60,76 -6,56Z" fill="${C.d}" opacity=".6"/>`;
+  front+=`<path d="M-6,2C40,22 150,24 205,2C222,-6 238,-6 246,6C252,16 246,30 232,30C220,30 221,13 233,13C241,13 241,23 235,23" stroke="${C.t}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M0,86H190" stroke="${C.t}" stroke-width="3" opacity=".8"/>`;
+  if(L>=10){const fil=x=>`<path d="M${x},64c4,-16 22,-20 28,-8c4,8 -4,14 -10,10M${x},64c-4,-16 -22,-20 -28,-8c-4,8 4,14 10,10M${x},62v-16" stroke="${C.t}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;front+=fil(50)+fil(170)}
+  if(L>=13)for(const[x,y]of[[50,52],[110,58],[170,50]])front+=`<g transform="translate(${x} ${y})"><circle r="16" fill="url(#gGlowB)" class="glowp"/><path d="M0,-11V11M-9.5,-5.5L9.5,5.5M-9.5,5.5L9.5,-5.5M-3,-8L0,-5L3,-8M-3,8L0,5L3,8" stroke="#dff2ff" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`;
+  if(L>=5){front+=`<path d="M-4,5C40,25 150,27 204,5" stroke="#1f6b3a" stroke-width="7" fill="none" stroke-linecap="round"/>`;for(let t=.06;t<.97;t+=.14){const[x,y]=bz(t,TOP);front+=`<g transform="translate(${x.toFixed(1)} ${(y+3).toFixed(1)})"><ellipse cx="-5" cy="0" rx="7" ry="3.4" fill="#2c8a4a" transform="rotate(-30 -5 0)"/><ellipse cx="5" cy="0" rx="7" ry="3.4" fill="#237a3f" transform="rotate(30 5 0)"/><circle cx="-1.6" cy="-1" r="2.4" fill="#e3262f"/><circle cx="1.8" cy="-1.6" r="2.4" fill="#e3262f"/><circle cx="0" cy="1.6" r="2.4" fill="#c81e2a"/></g>`}}
+  if(L>=6){const cols=['#ff5a5a','#ffd35a','#5aff8a','#5ab4ff','#ff8af0'];let i=0;for(let t=.04;t<.97;t+=.065,i++){const[x,y]=bz(t,TOP);front+=`<g class="bulb" style="animation-delay:${-(i%3)*.43}s"><circle cx="${x.toFixed(1)}" cy="${(y+15).toFixed(1)}" r="7" fill="${cols[i%5]}" opacity=".35"/><circle cx="${x.toFixed(1)}" cy="${(y+15).toFixed(1)}" r="3.4" fill="${cols[i%5]}"/></g>`}}
+  if(L>=7)for(const x of[45,110,172])front+=`<g transform="translate(${x} 70)"><path d="M0,-4V0" stroke="#8a6a2a" stroke-width="2"/><path d="M0,0C6,0 7,6 7,10C7,13 9,15 10,16H-10C-9,15 -7,13 -7,10C-7,6 -6,0 0,0Z" fill="#f2c14e" stroke="#b8861a" stroke-width="1"/><circle cy="17.5" r="2.4" fill="#b8861a"/></g>`;
+  if(L>=8)front+=`<g transform="translate(110 52)"><circle r="17" fill="none" stroke="#2c7a46" stroke-width="9"/><circle r="17" fill="none" stroke="#3a9a58" stroke-width="3" stroke-dasharray="3 6"/><circle cx="-12" cy="-8" r="2.6" fill="#e3262f"/><circle cx="12" cy="-9" r="2.6" fill="#e3262f"/><circle cx="0" cy="-17" r="2.6" fill="#e3262f"/><path d="M0,14L-10,8L-10,20ZM0,14L10,8L10,20Z" fill="#d6283a"/><circle cy="14" r="3" fill="#a3132b"/></g><g transform="translate(236 2)"><path d="M0,0C-18,-18 -26,-2 -12,4ZM0,0C18,-18 26,-2 12,4Z" fill="#d6283a" stroke="#a3132b" stroke-width="1.5"/><path d="M-2,2L-10,22L-4,20ZM2,2L8,24L12,18Z" fill="#c4202b"/><circle r="4.5" fill="#ff4d58"/></g>`;
+  if(L>=9)front+=caneSVG('M246,6L248,-44Q248,-60 262,-60Q276,-60 276,-46');
+  if(L>=11)front+=`<path d="M276,-46V-38" stroke="#333" stroke-width="1.5"/><circle cx="276" cy="-22" r="26" fill="url(#gGlowY)" class="flick"/><rect x="269" y="-38" width="14" height="20" rx="3" fill="#2b2b2b"/><rect x="271.5" y="-35" width="9" height="14" rx="2" fill="#ffd27a" class="flick"/>`;
+  if(L>=12){front+=`<circle cx="236" cy="-22" r="26" fill="url(#gGlowY)" class="glowp"/><path d="${star5(236,-22,14,6)}" fill="#ffd84d" stroke="#f0a81c" stroke-width="2"/>`;for(const[x,y,i]of[[-20,-20,0],[90,-70,1],[200,-60,2],[150,100,3],[-26,100,4],[262,40,5]])front+=`<path d="${star4(7)}" transform="translate(${x} ${y})" fill="#fff6c0" class="twk" style="animation-delay:${-i*.4}s;animation-duration:1.2s"/>`}
+  return{back,front};
+}
+const SLOTS=[[70,36,34,30],[106,36,36,32],[144,36,32,28],[178,36,30,26],[82,6,32,28],[118,4,34,30],[156,8,30,26],[96,-22,30,26],[130,-26,32,28],[164,-18,26,22],[112,-52,28,24],[142,-54,24,24]];
+function sleighPreview(L){const p=sleighParts(L);let g='';SLOTS.slice(0,7).forEach((s,i)=>g+=gift(s[0],s[1]-s[3],s[2],s[3],GIFTC[i%GIFTC.length]));return p.back+g+p.front}
+function renderSleigh(){const p=sleighParts(S.sl);$('slBack').innerHTML=p.back;$('slFront').innerHTML=p.front;renderReins()}
+let shownGifts=-1;
+function renderGifts(force){const need=CFG.req(S.n),k=S.gifts>=need?12:Math.min(11,Math.floor(S.gifts/need*12));if(k===shownGifts&&!force)return;const grow=k>shownGifts&&shownGifts>=0;shownGifts=k;let g='';for(let i=0;i<k;i++){const s=SLOTS[i];g+=gift(s[0],s[1]-s[3],s[2],s[3],GIFTC[(i*3+S.n)%GIFTC.length],grow&&i===k-1?'class="anim" id="newGift"':'')}$('slGifts').innerHTML=g;const ng=$('newGift');if(ng&&ng.animate)ng.animate([{transform:'scale(.2)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}
+
+/* --- 루돌프 --- */
+function deerSVG(L){
+  const fur=L>=14?'#bfd0f5':L>=10?'#e8e2d6':L>=8?'#c48a4c':'#8a5a3b',furD=L>=14?'#93aee6':L>=10?'#c3b9a8':L>=8?'#9c6a36':'#6a432b',light=L>=14?'#f1f6ff':L>=10?'#fffdf8':L>=8?'#f2d6ad':'#dcbd96',ant=L>=12?'#f2c14e':'#d9c29a',hoof=L>=14?'#f2c14e':'#3b2a20';
+  const leg=(x,c,k)=>`<g class="leg ${k}"><rect x="${x-4}" y="-50" width="8" height="46" rx="4" fill="${c}"/><rect x="${x-5}" y="-8" width="10" height="8" rx="2.5" fill="${hoof}"/></g>`;
+  const A1='M54,-124C50,-140 42,-150 34,-162M47,-141C40,-143 33,-141 28,-148M41,-153C41,-161 44,-167 46,-174',A2='M62,-124C66,-140 66,-152 62,-166M65,-142C72,-146 78,-146 82,-152M64,-156C70,-160 72,-166 72,-172';
+  let s='';
+  if(L>=14)s+=`<ellipse cx="10" cy="-80" rx="100" ry="85" fill="url(#gAura)" class="auraP"/>`;
+  if(L>=12)s+=`<path d="${A1}" stroke="#ffe9a0" stroke-width="10" fill="none" stroke-linecap="round" opacity=".25"/>`;
+  s+=`<path d="${A1}" stroke="${ant}" stroke-width="4.5" fill="none" stroke-linecap="round" opacity=".85"/>`;
+  s+=leg(-22,furD,'b')+leg(30,furD,'d');
+  s+=`<ellipse cx="-46" cy="-72" rx="9" ry="5.5" fill="${light}" transform="rotate(-30 -46 -72)"/>`;
+  s+=`<ellipse cx="0" cy="-62" rx="47" ry="23" fill="${fur}"/><ellipse cx="4" cy="-50" rx="32" ry="10" fill="${light}" opacity=".85"/>`;
+  if(L>=6)s+=`<path d="M-44,-66C-40,-86 30,-90 44,-70C46,-60 40,-50 30,-46C10,-56 -20,-56 -42,-50C-46,-56 -46,-62 -44,-66Z" fill="#2e7d4a"/><path d="M-40,-66L-32,-72L-24,-66L-16,-72L-8,-66L0,-72L8,-66L16,-72L24,-66L32,-72L40,-66" stroke="#fff" stroke-width="2.4" fill="none"/><circle cx="-20" cy="-58" r="2" fill="#fff"/><circle cx="4" cy="-58" r="2" fill="#fff"/><circle cx="26" cy="-58" r="2" fill="#fff"/><path d="M-30,-80C-10,-86 18,-86 36,-80" stroke="#d6283a" stroke-width="3" fill="none"/>`;
+  if(L>=9){s+=`<path d="M-32,-82Q0,-90 36,-80" stroke="#e0b84f" stroke-width="5" fill="none"/><path d="M12,-86Q16,-62 10,-40" stroke="#b8322c" stroke-width="8" fill="none"/><path d="M12,-86Q16,-62 10,-40" stroke="#f2c14e" stroke-width="2" stroke-dasharray="1 6" fill="none" stroke-linecap="round"/>`;for(const x of[-22,-8,26])s+=`<circle cx="${x}" cy="${-80+Math.abs(x)*.05}" r="4.2" fill="#f2c14e" stroke="#b8861a"/>`}
+  if(L>=11)s+=`<path d="M34,-84C10,-94 -26,-92 -46,-76C-50,-64 -46,-52 -40,-46C-22,-56 0,-58 24,-64Z" fill="#a3132b"/><path d="M-40,-46C-22,-56 0,-58 24,-64" stroke="#f2c14e" stroke-width="3" fill="none"/><path d="M-40,-46C-22,-56 0,-58 24,-64" stroke="#fff" stroke-width="5" stroke-dasharray="1 5" fill="none" stroke-linecap="round" opacity=".9"/>`;
+  s+=leg(-34,fur,'a')+leg(20,fur,'c');
+  s+=`<g class="headbob"><path d="M20,-70C30,-86 38,-100 46,-114L66,-106C58,-90 52,-76 46,-58Z" fill="${fur}"/><ellipse cx="38" cy="-68" rx="9" ry="13" fill="${light}" opacity=".9"/>`;
+  if(L>=2)s+=`<path d="M26,-80Q40,-70 54,-80" stroke="#6b3b1f" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="40" cy="-70" r="5" fill="#f2c14e" stroke="#b8861a"/><path d="M38,-69H42" stroke="#7a5a1a" stroke-width="1.2"/>`;
+  if(L>=3)s+=`<path d="M46,-94C34,-92 26,-98 14,-92L16,-84C28,-90 36,-84 48,-88Z" fill="#d6283a" class="flutter"/><path d="M38,-100Q52,-90 64,-100" stroke="#d6283a" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M38,-100Q52,-90 64,-100" stroke="#fff" stroke-width="2" stroke-dasharray="2 4" fill="none" opacity=".8"/>`;
+  s+=`<ellipse cx="47" cy="-121" rx="9.5" ry="4.2" fill="${fur}" transform="rotate(-28 47 -121)"/><ellipse cx="48" cy="-121" rx="5" ry="2" fill="#e8a8a0" transform="rotate(-28 48 -121)"/>`;
+  s+=`<ellipse cx="60" cy="-113" rx="17" ry="12.5" fill="${fur}" transform="rotate(18 60 -113)"/><ellipse cx="75" cy="-105" rx="12" ry="8" fill="${light}"/>`;
+  if(L>=1)s+=`<circle cx="86" cy="-104" r="15" fill="url(#gGlowR)" class="glowp"/><circle cx="86" cy="-104" r="5.5" fill="#e3262f"/><circle cx="84.5" cy="-105.5" r="1.6" fill="#fff" opacity=".8"/>`;
+  else s+=`<ellipse cx="86" cy="-104" rx="4.6" ry="4" fill="#3b2a20"/>`;
+  s+=`<circle cx="61" cy="-117" r="2.7" fill="#1d1410"/><circle cx="62" cy="-118" r=".9" fill="#fff"/><path d="M78,-99Q82,-97 85,-99" stroke="#5a3a28" stroke-width="1.2" fill="none"/>`;
+  if(L>=12)s+=`<path d="${A2}" stroke="#ffe9a0" stroke-width="10" fill="none" stroke-linecap="round" opacity=".3"/>`;
+  s+=`<path d="${A2}" stroke="${ant}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  if(L>=5){const cols=['#ff5a5a','#ffd35a','#5aff8a','#5ab4ff'];[[54,-134],[49,-146],[43,-155],[38,-160],[64,-136],[66,-148],[64,-158],[71,-145],[78,-148],[31,-145]].forEach(([x,y],i)=>s+=`<circle cx="${x}" cy="${y}" r="2.8" fill="${cols[i%4]}" class="bulb" style="animation-delay:${-(i%3)*.4}s"/>`)}
+  if(L>=4)[[34,-162],[28,-148],[62,-166],[82,-152]].forEach(([x,y],i)=>s+=`<circle cx="${x}" cy="${y+5}" r="4.4" fill="${i%2?'#f2c14e':'#d62f3a'}"/><circle cx="${x-1.4}" cy="${y+3.6}" r="1.3" fill="#fff" opacity=".7"/>`);
+  if(L>=13)[[46,-174],[72,-172]].forEach(([x,y],i)=>s+=`<circle cx="${x}" cy="${y}" r="13" fill="url(#gGlowY)" class="glowp"/><path d="${star5(x,y,7,3)}" fill="#ffd84d"/><path d="${star4(5)}" transform="translate(${x+12} ${y-8})" fill="#fff" class="twk" style="animation-delay:${-i*.6}s"/>`);
+  if(L>=7)s+=`<path d="M50,-124L72,-121C68,-138 56,-150 40,-148Z" fill="#d6283a"/><ellipse cx="61" cy="-123" rx="12.5" ry="4.2" fill="#fff" transform="rotate(6 61 -123)"/><circle cx="40" cy="-148" r="4.8" fill="#fff"/>`;
+  return s+'</g>';
+}
+function renderDeer(){const d=deerSVG(S.rd);$('deer1').innerHTML=d;$('deer2').innerHTML=d;renderReins()}
+let LAY=null;
+const LAYS={wide:{santa:[245,606],d1:[770,560,1],d2:[905,556,1]},tall:{santa:[262,606],d1:[752,560,1],d2:[830,538,.88]}};
+function layout(k){if(LAY===LAYS[k])return;LAY=LAYS[k];$('santa').setAttribute('transform',`translate(${LAY.santa})`);for(const d of['d1','d2']){const[x,y,sc]=LAY[d];$(d==='d1'?'deer1':'deer2').setAttribute('transform',`translate(${x} ${y}) scale(${sc})`)}
+  const[x1,y1]=LAY.d1,[x2,y2,s2]=LAY.d2;$('shadows').innerHTML=`<ellipse cx="590" cy="566" rx="140" ry="9" fill="#0b1a3a" opacity=".25"/><ellipse cx="${x1+6}" cy="${y1+1}" rx="52" ry="6" fill="#0b1a3a" opacity=".22"/><ellipse cx="${x2+6*s2}" cy="${y2+1}" rx="${52*s2}" ry="6" fill="#0b1a3a" opacity=".22"/>`;renderReins()}
+function renderReins(){if(!LAY)return;const gold=S.rd>=9,c=gold?'#b8322c':'#5b3a24',[x1,y1]=LAY.d1,[x2,y2,s2]=LAY.d2,a=`M704,470Q${(704+x1)/2},${y1-58} ${x1+36},${y1-70}`,b=`M704,474Q${(704+x2)/2+20},${y2-30} ${x2+36*s2},${y2-72*s2}`;$('reins').innerHTML=`<path d="${a}" stroke="${c}" stroke-width="4" fill="none"/><path d="${b}" stroke="${c}" stroke-width="4" fill="none"/>${gold?`<path d="${b}" stroke="#f2c14e" stroke-width="2" stroke-dasharray="1 9" stroke-linecap="round" fill="none"/>`:''}`}
+
+/* --- 곰 캐릭터 --- */
+function cubSVG(c,pose,shadow=1){
+  let s=shadow?`<ellipse cx="0" cy="0" rx="20" ry="4.5" fill="#0b1a3a" opacity=".25"/>`:'';
+  s+=`<g class="anim"><ellipse cx="-8" cy="-4" rx="8" ry="5" fill="#2a2222"/><ellipse cx="8" cy="-4" rx="8" ry="5" fill="#2a2222"/>`;
+  s+=`<path d="M-16,-6C-19,-24 -14,-40 0,-41C14,-40 19,-24 16,-6Z" fill="#d0352f"/><rect x="-17" y="-11" width="34" height="7" rx="3.5" fill="#fff"/><rect x="-2.5" y="-40" width="5" height="30" fill="#fff"/><rect x="-16" y="-24" width="32" height="5" fill="#2a2222"/><rect x="-4" y="-25.5" width="8" height="8" fill="none" stroke="#f2c14e" stroke-width="1.8"/>`;
+  s+=`<circle cx="-13" cy="-65" r="6.5" fill="${c.f}"/><circle cx="13" cy="-65" r="6.5" fill="${c.f}"/><circle cx="-13" cy="-65" r="3.3" fill="${c.e}"/><circle cx="13" cy="-65" r="3.3" fill="${c.e}"/>`;
+  s+=`<circle cx="0" cy="-52" r="17.5" fill="${c.f}"/><ellipse cx="0" cy="-46" rx="8.5" ry="6.5" fill="${c.m}"/><ellipse cx="0" cy="-48.5" rx="3.4" ry="2.4" fill="#2a1a12"/><path d="M-3,-43.5Q0,-41 3,-43.5" stroke="#2a1a12" stroke-width="1.2" fill="none"/><circle cx="-6.5" cy="-54" r="2.1" fill="#1d1410"/><circle cx="6.5" cy="-54" r="2.1" fill="#1d1410"/><circle cx="-6" cy="-54.8" r=".7" fill="#fff"/><circle cx="7" cy="-54.8" r=".7" fill="#fff"/><ellipse cx="-11" cy="-47" rx="3.4" ry="2.2" fill="#f28a8a" opacity=".55"/><ellipse cx="11" cy="-47" rx="3.4" ry="2.2" fill="#f28a8a" opacity=".55"/>`;
+  s+=`<path d="M-15,-63C-12,-80 6,-86 21,-77C24,-75 26,-70 25,-66L18,-69C14,-74 8,-74 4,-70Z" fill="#d0352f"/><ellipse cx="0" cy="-64" rx="17" ry="4.6" fill="#fff"/><circle cx="25" cy="-65" r="4.6" fill="#fff"/>`;
+  const arm=(x1,y1,x2,y2)=>`<path d="M${x1},${y1}L${x2},${y2}" stroke="#d0352f" stroke-width="9" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="4.8" fill="${c.f}"/>`;
+  if(pose==='up')s+=gift(-16,-104,32,24,c.g)+arm(-13,-34,-15,-82)+arm(13,-34,15,-82);
+  else if(pose==='hold')s+=gift(-15,-34,30,22,c.g)+arm(-13,-34,-14,-24)+arm(13,-34,14,-24);
+  else s+=arm(-13,-34,-27,-62)+arm(13,-34,27,-62);
+  return s+'</g>';
+}
+const CUBS={w:{f:'#f5f2ec',m:'#ffffff',e:'#f2c4c4',g:GIFTC[2]},g:{f:'#9aa1aa',m:'#d9dde2',e:'#c9a3a8',g:GIFTC[3]},b:{f:'#9a6440',m:'#e2c39f',e:'#d89a8a',g:GIFTC[1]}};
+function drawChars(){
+  $('cubInSleigh').innerHTML=`<g transform="translate(38 36)">${cubSVG(CUBS.w,'cheer',0)}</g>`;
+  $('cubs').innerHTML=`<g transform="translate(398 602)" id="cubB">${cubSVG(CUBS.b,'hold')}</g><g transform="translate(452 590)" id="cubG">${cubSVG(CUBS.g,'up')}</g><g transform="translate(540 600)" id="cubW2" style="display:none">${cubSVG(CUBS.w,'cheer')}</g>`;
+  let p='';[[296,604,36,30],[334,606,40,34],[372,608,26,22],[306,574,32,28],[342,572,30,26],[322,546,28,24]].forEach((g,i)=>p+=gift(g[0],g[1]-g[3],g[2],g[3],GIFTC[(i+4)%GIFTC.length]));$('pile').innerHTML=`<ellipse cx="338" cy="606" rx="48" ry="6" fill="#0b1a3a" opacity=".22"/>`+p;
+  const f='#7a4a2c',m='#e8cfb0';let s=`<ellipse cx="0" cy="0" rx="58" ry="8" fill="#0b1a3a" opacity=".25"/>`;
+  s+=`<ellipse cx="-22" cy="-7" rx="19" ry="9" fill="#1e1a1a"/><ellipse cx="22" cy="-7" rx="19" ry="9" fill="#1e1a1a"/><rect x="-30" y="-36" width="24" height="28" fill="#b8282a"/><rect x="6" y="-36" width="24" height="28" fill="#b8282a"/>`;
+  s+=`<path d="M-48,-26C-54,-72 -44,-114 -28,-126L28,-126C44,-114 54,-72 48,-26Z" fill="#c62f2f"/><path d="M-30,-120C-40,-100 -44,-70 -40,-40" stroke="#e0484a" stroke-width="6" fill="none" opacity=".5"/><rect x="-50" y="-36" width="100" height="15" rx="7.5" fill="#fff"/><rect x="-6" y="-124" width="12" height="90" fill="#fff"/><rect x="-48" y="-72" width="96" height="12" fill="#1e1a1a"/><rect x="-11" y="-75" width="22" height="18" rx="2" fill="none" stroke="#f2c14e" stroke-width="4"/>`;
+  s+=`<g><rect x="-92" y="-104" width="36" height="96" rx="2" fill="#fbf3dc"/><rect x="-95" y="-109" width="42" height="10" rx="5" fill="#ecdcb0"/><rect x="-95" y="-12" width="42" height="10" rx="5" fill="#ecdcb0"/>`;
+  for(let i=0;i<10;i++)s+=`<rect x="-86" y="${-94+i*8}" width="${[22,16,24,18,20,14,22,17,23,15][i]}" height="2" rx="1" fill="#8a7a5a"/>${i%3===0?`<path d="M-62,${-95+i*8}l2,2l4,-4" stroke="#d6283a" stroke-width="1.6" fill="none"/>`:''}`;
+  s+=`</g><path d="M-36,-114C-46,-100 -54,-84 -56,-70" stroke="#c62f2f" stroke-width="18" stroke-linecap="round" fill="none"/><path d="M-57,-78L-55,-68" stroke="#fff" stroke-width="20" stroke-linecap="round"/><circle cx="-58" cy="-62" r="9.5" fill="${f}"/>`;
+  s+=`<g class="santaArm"><path d="M34,-114C52,-122 68,-134 82,-148" stroke="#c62f2f" stroke-width="18" stroke-linecap="round" fill="none"/><path d="M78,-144L86,-152" stroke="#fff" stroke-width="20" stroke-linecap="round"/><circle cx="92" cy="-156" r="9.5" fill="${f}"/><ellipse cx="102" cy="-162" rx="8" ry="3.6" fill="${f}" transform="rotate(-35 102 -162)"/></g>`;
+  s+=`<circle cx="-31" cy="-176" r="12" fill="${f}"/><circle cx="31" cy="-176" r="12" fill="${f}"/><circle cx="-31" cy="-176" r="6" fill="${m}"/><circle cx="31" cy="-176" r="6" fill="${m}"/><circle cx="0" cy="-150" r="37" fill="${f}"/>`;
+  s+=`<path d="M-34,-146C-40,-118 -24,-94 0,-90C24,-94 40,-118 34,-146C22,-128 -22,-128 -34,-146Z" fill="#f7f3ea"/><path d="M-20,-112Q0,-104 20,-112M-14,-100Q0,-95 14,-100" stroke="#ddd6c6" stroke-width="2" fill="none"/>`;
+  s+=`<ellipse cx="0" cy="-141" rx="14" ry="10" fill="${m}"/><ellipse cx="-10" cy="-134" rx="12" ry="6" fill="#fff" transform="rotate(12 -10 -134)"/><ellipse cx="10" cy="-134" rx="12" ry="6" fill="#fff" transform="rotate(-12 10 -134)"/><ellipse cx="0" cy="-146" rx="6.5" ry="4.8" fill="#2a1a12"/><ellipse cx="-1.5" cy="-147.5" rx="2" ry="1.2" fill="#fff" opacity=".5"/>`;
+  s+=`<circle cx="-13" cy="-159" r="3.4" fill="#1d1410"/><circle cx="13" cy="-159" r="3.4" fill="#1d1410"/><circle cx="-12" cy="-160" r="1.1" fill="#fff"/><circle cx="14" cy="-160" r="1.1" fill="#fff"/><circle cx="-13" cy="-159" r="8.5" fill="none" stroke="#d4af37" stroke-width="2"/><circle cx="13" cy="-159" r="8.5" fill="none" stroke="#d4af37" stroke-width="2"/><path d="M-4.5,-160Q0,-163 4.5,-160" stroke="#d4af37" stroke-width="2" fill="none"/><ellipse cx="-24" cy="-146" rx="6" ry="4" fill="#f08a8a" opacity=".55"/><ellipse cx="24" cy="-146" rx="6" ry="4" fill="#f08a8a" opacity=".55"/>`;
+  s+=`<path d="M-32,-176C-26,-206 14,-216 44,-198C56,-190 62,-178 60,-164L50,-168C46,-182 36,-188 30,-180Z" fill="#c62f2f"/><rect x="-38" y="-186" width="76" height="15" rx="7.5" fill="#fff"/><circle cx="58" cy="-162" r="9.5" fill="#fff"/>`;
+  $('santa').innerHTML=s;
+}
+
+/* =========================================================
+   오디오 — 가사 없는 크리스마스 스윙 재즈 (Web Audio로 직접 연주)
+   'Jingle Bells' 후렴(퍼블릭 도메인)을 재즈 화성으로 편곡
+   ========================================================= */
+const A=(()=>{
+  let ctx=null,master,mus,sfx,rev,noise,timer=null,nextBar=0,bar=0,chorus=0,last=71,on=false;
+  const BPM=124,B=60/BPM,mtof=m=>440*2**((m-69)/12);
+  function init(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();
+    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;comp.connect(ctx.destination);
+    master=ctx.createGain();master.gain.value=.9;master.connect(comp);
+    rev=ctx.createConvolver();const len=ctx.sampleRate*2.2,ib=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}rev.buffer=ib;const rg=ctx.createGain();rg.gain.value=.3;rev.connect(rg);rg.connect(master);
+    mus=ctx.createGain();mus.gain.value=0;mus.connect(master);const ms=ctx.createGain();ms.gain.value=.5;mus.connect(ms);ms.connect(rev);
+    sfx=ctx.createGain();sfx.gain.value=.75;sfx.connect(master);const ss=ctx.createGain();ss.gain.value=.35;sfx.connect(ss);ss.connect(rev);
+    noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;}
+  function env(g,t,a,p,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+  function o(type,f,t,end,dest){const x=ctx.createOscillator();x.type=type;x.frequency.value=f;x.connect(dest);x.start(t);x.stop(end);return x}
+  function gn(dest){const g=ctx.createGain();g.connect(dest);return g}
+  function nz(t,d,type,f,q,v,dest,a=.002){const s=ctx.createBufferSource();s.buffer=noise;const fl=ctx.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=gn(dest);env(g,t,a,v,d);s.connect(fl);fl.connect(g);s.start(t,Math.random()*.5,d+a+.05)}
+  function vibe(m,t,d,v,dest=mus){const f=mtof(m),g=gn(dest),tr=ctx.createGain();tr.connect(g);env(g,t,.004,v,d+.7);o('sine',f,t,t+d+.8,tr);const l=o('sine',5.3,t,t+d+.8,ctx.createGain()),lg=ctx.createGain();lg.gain.value=.22;l.disconnect();l.connect(lg);lg.connect(tr.gain);const g2=gn(dest);env(g2,t,.002,v*.3,.22);o('sine',f*4,t,t+.3,g2)}
+  function bell(m,t,v,dest=sfx){const f=mtof(m),g=gn(dest);env(g,t,.002,v,1.1);o('sine',f,t,t+1.2,g);const g2=gn(dest);env(g2,t,.002,v*.45,.5);o('sine',f*2.76,t,t+.6,g2);const g3=gn(dest);env(g3,t,.001,v*.25,.2);o('sine',f*5.4,t,t+.3,g3)}
+  function rhodes(ns,t,d,v){ns.forEach(m=>{const f=mtof(m),g=gn(mus);env(g,t,.008,v,d+.3);o('sine',f,t,t+d+.4,g);const g2=gn(mus);env(g2,t,.004,v*.22,.25);o('triangle',f*2,t,t+.35,g2)})}
+  function bass(m,t,d){const f=mtof(m),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(mus);const g=gn(lp);env(g,t,.012,.3,d);o('triangle',f,t,t+d+.1,g);o('sine',f*2,t,t+d+.1,g).frequency.value=f*2;}
+  // 화성 & 멜로디
+  const CH={G6:[43,[52,55,59,62],4],Em7:[40,[50,55,59,62],3],Am7:[45,[52,55,59,60],3],D7:[38,[54,57,60,64],4],E7:[40,[56,59,62,66],4],Cmaj7:[48,[52,55,59,62],4],Cm6:[48,[51,55,57,62],3],Bm7:[47,[50,54,57,61],3],A7:[45,[55,59,61,64],4],Ab7:[44,[54,58,60,63],4]};
+  const PR=[[['G6',4]],[['Em7',4]],[['Am7',2],['D7',2]],[['G6',2],['E7',2]],[['Cmaj7',4]],[['Cmaj7',2],['Cm6',2]],[['Em7',2],['A7',2]],[['Am7',2],['D7',2]],[['G6',4]],[['Em7',4]],[['Am7',2],['D7',2]],[['Bm7',2],['E7',2]],[['Cmaj7',4]],[['Cmaj7',2],['Cm6',2]],[['Am7',2],['D7',2]],[['G6',2],['Ab7',2]]];
+  const b1=[[0,71,1],[1,71,1],[2,71,2]],b3=[[0,71,1],[1,74,1],[2,67,1.5],[3.5,69,.5]],b4=[[0,71,4]],b5=[[0,72,1],[1,72,1],[2,72,1.5],[3.5,72,.5]],b6=[[0,72,1],[1,71,1],[2,71,1],[3,71,.5],[3.5,71,.5]];
+  const MEL=[b1,b1,b3,b4,b5,b6,[[0,71,1],[1,69,1],[2,69,1],[3,71,1]],[[0,69,2],[2,74,2]],b1,b1,b3,b4,b5,b6,[[0,74,1],[1,74,1],[2,72,1],[3,69,1]],[[0,67,3]]];
+  const sw=p=>{const b=Math.floor(p),f=p-b;return b+(Math.abs(f-.5)<.01?2/3:f)};
+  const segAt=(bi,beat)=>{let s=0;for(const[c,d]of PR[bi]){if(beat<s+d)return{c,s,d};s+=d}};
+  function scheduleBar(bi,ch,t0){
+    const at=p=>t0+sw(p)*B;
+    // 베이스 (워킹)
+    let prev=null;for(let b=0;b<4;b++){const sg=segAt(bi,b),[root,,third]=CH[sg.c];let n;
+      if(b===sg.s)n=root;else if(b+1===sg.s+sg.d){const nx=b===3?CH[PR[(bi+1)%16][0][0]][0]:CH[segAt(bi,b+1).c][0];n=nx+(Math.random()<.5?1:-1)}else n=root+(b-sg.s===1?(Math.random()<.5?third:7):7);
+      while(n>52)n-=12;while(n<36)n+=12;if(prev!==null&&Math.abs(n-prev)>9)n+=n>prev?-12:12;if(n<34)n+=12;prev=n;bass(n,at(b),B*.92)}
+    // 피아노 컴핑
+    let s=0;for(const[c,d]of PR[bi]){const pats=d===4?[[[0,.6],[1.5,.5]],[[.5,.5],[2.5,.6]],[[0,1.4],[3.5,.4]]]:[[[0,.6]],[[0,.4],[1.5,.4]],[[.5,.7]]];const pt=pats[Math.floor(Math.random()*pats.length)];for(const[p,du]of pt)rhodes(CH[c][1],at(s+p),du*B,.05*R(.8,1));s+=d}
+    // 드럼: 라이드, 하이햇, 브러시, 썰매방울
+    [0,1,1.5,2,3,3.5].forEach(p=>nz(at(p),.18,'highpass',7000,.7,(p===1||p===3)?.05:.032,mus));
+    [1,3].forEach(p=>{nz(at(p),.05,'bandpass',8000,1,.04,mus);for(let k=0;k<3;k++)nz(at(p)+k*.03,.05,'bandpass',9500,3,.022,mus)});
+    for(let p=0;p<4;p++)nz(at(p),.16,'bandpass',2600,.6,.022,mus,.03);
+    [0,2].forEach(p=>{const g=gn(mus);env(g,at(p),.005,.08,.18);const x=o('sine',70,at(p),at(p)+.25,g);x.frequency.exponentialRampToValueAtTime(45,at(p)+.18)});
+    // 멜로디
+    const type=ch%3;
+    if(type!==1){MEL[bi].forEach(([p,m,du])=>vibe(m+(type===2?12:0),at(p),du*B*.95,type===2?.11:.15));if(type===2)MEL[bi].forEach(([p,m])=>bell(m+12,at(p)+.01,.025,mus))}
+    else{const sg0=CH[segAt(bi,0).c];if(bi%4===3){const tones=sg0[1].map(x=>x+12+12).filter(x=>x>=67&&x<=86);vibe(tones[0]||74,at(0),B*2.5,.13)}
+      else{const scale=[66,67,69,71,72,74,76,78,79,81,83,84,86];for(let p=0;p<4;p+=.5){if(Math.random()<.3)continue;const sg=CH[segAt(bi,Math.floor(p)).c];let n;if(p%1===0){const pcs=sg[1].map(x=>x%12).concat(sg[0]%12);const cand=scale.filter(x=>pcs.includes(x%12)&&Math.abs(x-last)<=5);n=cand.length?cand[Math.floor(Math.random()*cand.length)]:last}else{const i=scale.indexOf(last);const j=Math.max(0,Math.min(scale.length-1,(i<0?6:i)+(Math.random()<.5?-1:1)*(Math.random()<.7?1:2)));n=scale[j]}last=n;vibe(n,at(p),B*.45,.12)}}}
+  }
+  function tick(){if(!on||!ctx)return;while(nextBar<ctx.currentTime+.35){scheduleBar(bar,chorus,nextBar);nextBar+=4*B;bar++;if(bar===16){bar=0;chorus++}}}
+  return{
+    unlock(){init();if(ctx&&ctx.state==='suspended')ctx.resume()},
+    music(v){if(!ctx)return;if(v&&!on){on=true;nextBar=ctx.currentTime+.15;bar=0;mus.gain.cancelScheduledValues(ctx.currentTime);mus.gain.setTargetAtTime(.55,ctx.currentTime,.4);tick();timer=setInterval(tick,80)}else if(!v&&on){on=false;clearInterval(timer);mus.gain.cancelScheduledValues(ctx.currentTime);mus.gain.setTargetAtTime(0,ctx.currentTime,.15)}},
+    duck(v){if(master&&ctx)master.gain.setTargetAtTime(v?0:.9,ctx.currentTime,.1)},
+    suspend(v){if(!ctx)return;v?ctx.suspend():ctx.resume()},
+    pop(){if(!ctx||!S.sfx)return;const t=ctx.currentTime,g=gn(sfx);env(g,t,.003,.22,.11);const x=o('sine',R(420,560),t,t+.15,g);x.frequency.exponentialRampToValueAtTime(150,t+.1);const g2=gn(sfx);env(g2,t,.002,.1,.08);o('triangle',R(170,200),t,t+.1,g2);nz(t,.03,'highpass',3000,.7,.05,sfx)},
+    jingle(v=1){if(!ctx||!S.sfx)return;const t=ctx.currentTime;for(let i=0;i<9;i++){const tt=t+i*.055+Math.random()*.03;nz(tt,.07,'bandpass',R(7000,11000),4,.09*v,sfx);if(i%2===0)bell(R(96,103),tt,.035*v)}},
+    crit(){if(!ctx||!S.sfx)return;const t=ctx.currentTime;[79,83,86,91].forEach((m,i)=>bell(m,t+i*.06,.09))},
+    fanfare(){if(!ctx||!S.sfx)return;const t=ctx.currentTime;[67,71,74,79,83].forEach((m,i)=>{vibe(m,t+i*.08,.3,.16,sfx);bell(m+12,t+i*.08,.04)});this.jingle(.8)},
+    depart(){if(!ctx||!S.sfx)return;const t=ctx.currentTime,s=ctx.createBufferSource();s.buffer=noise;s.loop=true;const f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(3500,t+1.6);const g=gn(sfx);env(g,t,.4,.12,1.6);s.connect(f);f.connect(g);s.start(t);s.stop(t+2.2);[67,71,74,79,83,86].forEach((m,i)=>bell(m+12,t+.2+i*.1,.05));this.jingle()},
+    buzz(){if(!ctx||!S.sfx)return;const t=ctx.currentTime,g=gn(sfx);env(g,t,.005,.06,.12);o('square',110,t,t+.15,g)}
+  };
+})();
+
+/* =========================================================
+   게임 진행
+   ========================================================= */
+const svg=$('scene'),stage=$('stage');
+let busy=false,autoAcc=0,autoShow=0,autoShowT=0,bubbleT=0,vb=[0,0,1000,620];
+function svgToClient(x,y){const r=stage.getBoundingClientRect(),sc=Math.min(r.width/vb[2],r.height/vb[3]);const ox=(r.width-vb[2]*sc)/2,oy=r.height-vb[3]*sc;return[ox+(x-vb[0])*sc,oy+(y-vb[1])*sc]}
+function fitView(){const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;const a=r.width/r.height,tall=a<1;layout(tall?'tall':'wide');const minW=tall?770:820,right=tall?928:1000;let h=Math.max(620,minW/a),w=h*a;const x=w>=1000?500-w/2:Math.max(0,right-w);vb=[x,628-h,w,h];svg.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '));snowResize();placeHint()}
+function floatText(x,y,txt,cls=''){const d=document.createElement('div');d.className='ft '+cls;d.textContent=txt;d.style.left=x+'px';d.style.top=y+'px';$('fxText').appendChild(d);setTimeout(()=>d.remove(),cls.includes('big')?2300:1100)}
+function toast(msg,ms=2600){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),ms)}
+function say(msg){const b=$('bubble');b.textContent=msg;const[x,y]=svgToClient(250,372);b.style.left=x+'px';b.style.top=y+'px';b.classList.add('show');clearTimeout(bubbleT);bubbleT=setTimeout(()=>b.classList.remove('show'),2600)}
+function bounce(el,amt=12){const a=el&&el.querySelector('.anim');if(a&&a.animate)a.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(${-amt}px) rotate(${R(-6,6)}deg) scale(1.04,.96)`},{transform:'translateY(0) rotate(0)'}],{duration:280,easing:'ease-out'})}
+/* 파티클 */
+const parts=[];
+function spark(x,y,o={}){if(parts.length>140)return;const el=document.createElementNS('http://www.w3.org/2000/svg','path');el.setAttribute('d',star4(o.r||R(4,8)));el.setAttribute('fill',o.c||['#fff6c0','#ffd84d','#ffffff','#ffb3c7'][Math.floor(Math.random()*4)]);$('fx').appendChild(el);parts.push({el,x,y,vx:o.vx??R(-60,60),vy:o.vy??R(-90,-20),g:o.g??60,life:o.life||R(.6,1.1),t:0,rot:R(0,180)})}
+function burst(x,y,n,spread=80){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=R(30,spread*2);spark(x,y,{vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,g:40,life:R(.6,1.3)})}}
+const flyers=[];
+function flyGift(crit){if(flyers.length>8)return;const k=Math.min(11,Math.floor(S.gifts/CFG.req(S.n)*12)),s=SLOTS[k]||SLOTS[11];const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.innerHTML=gift(-12,-10,24,20,crit?['#f2c14e','#fff3b0']:GIFTC[Math.floor(Math.random()*GIFTC.length)]);$('fx').appendChild(el);flyers.push({el,x0:452,y0:500,x1:470+s[0]+s[2]/2,y1:440+s[1]-s[3]/2,t:0,dur:.38})}
+function animateParts(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;if(p.t>=p.life){p.el.remove();parts.splice(i,1);continue}p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=90*dt;const k=1-p.t/p.life;p.el.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.rot.toFixed(0)}) scale(${(.4+k*.6).toFixed(2)})`);p.el.setAttribute('opacity',k.toFixed(2))}
+  for(let i=flyers.length-1;i>=0;i--){const f=flyers[i];f.t+=dt/f.dur;if(f.t>=1){f.el.remove();flyers.splice(i,1);continue}const t=f.t,x=f.x0+(f.x1-f.x0)*t,y=f.y0+(f.y1-f.y0)*t-Math.sin(t*Math.PI)*70;f.el.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(t*200).toFixed(0)})`)}}
+
+function treeBless(){const tg=$('treeG');tg.classList.remove('shine');void tg.getBoundingClientRect();tg.classList.add('shine');for(let i=0;i<16;i++){const p=SPOTS[Math.floor(Math.random()*SPOTS.length)];spark(p[0],p[1],{vx:R(-20,20),vy:R(-40,-5),g:10,life:R(.8,1.5),r:R(5,10)})}A.jingle();const bonus=perGift()*5;addRib(bonus);const[x,y]=svgToClient(450,180);floatText(x,y,`트리의 축복 +${fmt(bonus)}`,'crit')}
+
+function loadGift(cx,cy,auto){
+  if(busy)return;
+  const crit=!auto&&Math.random()<CFG.critChance,gain=perGift()*(crit?CFG.critMult:1);
+  addRib(gain);S.gifts++;
+  if(auto){autoShow+=gain}else{
+    S.clicks++;A.pop();if(crit){A.crit();floatText(cx,cy,`황금 선물! +${fmtD(gain)}`,'crit');const[sx,sy]=[...clientToSvg(cx,cy)];burst(sx,sy,10,60)}else floatText(cx+R(-14,14),cy,`+${fmtD(gain)}`);
+    flyGift(crit);bounce($(['cubB','cubG','cubInSleigh'][S.clicks%3]),S.clicks%3===2?8:12);if(S.clicks%3===0)bounce($('cubG'),6);
+    const sg=$('sleighG');if(sg.animate)sg.animate([{transform:'translate(470px,440px) scale(1,1)'},{transform:'translate(470px,444px) scale(1.012,.985)'},{transform:'translate(470px,440px) scale(1,1)'}],{duration:160});
+    if(S.clicks%7===0){const d=$('deer'+(1+S.clicks%2));d.classList.add('prance');setTimeout(()=>d.classList.remove('prance'),520)}
+    if(Math.random()<CFG.treeChance)treeBless();
+    if(S.clicks%35===0)say(LINES[Math.floor(Math.random()*LINES.length)]);
+    if(S.clicks>=5)$('hint').hidden=true;
+  }
+  renderGifts();if(S.gifts>=CFG.req(S.n))depart();
+}
+function clientToSvg(cx,cy){const r=stage.getBoundingClientRect(),sc=Math.min(r.width/vb[2],r.height/vb[3]);const ox=(r.width-vb[2]*sc)/2,oy=r.height-vb[3]*sc;return[(cx-ox)/sc+vb[0],(cy-oy)/sc+vb[1]]}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function tween(ms,fn){return new Promise(res=>{const t0=performance.now();const step=now=>{const t=Math.min(1,(now-t0)/ms);fn(t);t<1?requestAnimationFrame(step):res()};requestAnimationFrame(step)})}
+function setTeam(x,y,s){$('team').setAttribute('transform',`translate(${(x+700*(1-s)).toFixed(1)} ${(y+500*(1-s)).toFixed(1)}) scale(${s.toFixed(3)})`)}
+function trail(x,y,s){const px=x+700*(1-s)+950*s,py=y+500*(1-s)+500*s;spark(px-R(0,260)*s,py+R(-20,40)*s,{vx:R(-80,-20),vy:R(-10,30),g:20,life:R(.6,1.2),r:R(4,8)})}
+let departs=0;
+async function depart(){
+  busy=true;const n=S.n,need=CFG.req(n),bonus=need*CFG.base(n)*mult()*CFG.departBonus(S.rd);
+  A.depart();say(n===1?'첫 마차 출발! 호호호!':LINES[Math.floor(Math.random()*4)]);
+  $('cubInSleigh').style.display='none';const w2=$('cubW2');w2.style.display='';bounce(w2,24);
+  $('shadows').style.opacity=0;$('team').classList.add('run');
+  await tween(500,t=>setTeam(t*30,0,1));
+  await tween(2600,t=>{const e=t*t,x=30+e*780,y=-Math.pow(t,1.5)*520,s=1-.55*t;setTeam(x,y,s);if(Math.random()<.7)trail(x,y,s)});
+  addRib(bonus);const[cx,cy]=svgToClient(600,250);floatText(cx,cy,`배달 완료! +${fmt(bonus)}`,'big');A.jingle(.8);
+  S.n++;S.gifts=0;shownGifts=-1;renderGifts(true);save();departs++;
+  if(departs%3===0)Ads.interstitial();
+  setTeam(-900,-380,.5);await sleep(450);
+  await tween(1900,t=>{const e=1-(1-t)**3,x=-900*(1-e),y=-380*(1-e)**2,s=.5+.5*e;setTeam(x,y,s);if(Math.random()<.6)trail(x,y,s)});
+  setTeam(0,0,1);$('team').classList.remove('run');$('shadows').style.opacity=1;$('team').removeAttribute('transform');
+  for(let i=0;i<14;i++)spark(R(470,930),R(550,566),{c:'#ffffff',vx:R(-70,70),vy:R(-60,-10),g:80,r:R(3,6)});
+  w2.style.display='none';$('cubInSleigh').style.display='';bounce($('cubInSleigh'),16);
+  toast(`${S.n}번째 마차 도착! 선물 ${fmt(CFG.req(S.n))}개 · 선물당 +${fmtD(perGift())}`);
+  busy=false;hud(true);
+}
+function celebrate(what){A.fanfare();const pts=what==='sl'?[[580,480],[160,90]]:what==='rd'?[[840,470],[140,90]]:[[450,270],[160,160]];const[[x,y],[sx,sy]]=pts;for(let i=0;i<34;i++)spark(x+R(-sx,sx),y+R(-sy,sy),{vy:R(-80,-10),g:20,life:R(.7,1.4),r:R(5,10)});const[cx,cy]=svgToClient(x,y-60);floatText(cx,cy,'강화 완료!','big')}
+
+/* --- HUD --- */
+let lastHud='';
+function hud(force){const need=CFG.req(S.n),ar=autoRate();const key=[Math.floor(S.rib),S.gifts,S.n,S.sl,S.rd,S.skin,ornCount(),boosted()?Math.ceil((S.boostUntil-Date.now())/1000):0].join();if(key===lastHud&&!force)return;lastHud=key;
+  $('ribN').textContent=fmt(S.rib);$('perG').textContent='+'+fmtD(perGift());$('autoR').innerHTML=ar?`자동 <b>${ar}개/초</b>`:'';
+  const left=Math.max(0,Math.ceil((S.boostUntil-Date.now())/1000));$('boostT').textContent=left?`리본 2배 ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:'';
+  $('bBonus').disabled=left>0;$('bBonus').textContent=left?'2배 적용 중':'광고 보고 리본 2배';
+  $('wN').textContent=`${S.n}번째 마차`;$('wG').textContent=`선물 ${fmt(Math.min(S.gifts,need))} / ${fmt(need)}`;$('wBar').style.width=Math.min(100,S.gifts/need*100)+'%';
+  $('shopDot').hidden=!anyAffordable();if(!$('shop').hidden)updateShopButtons();}
+function nextCosts(){const c=[];if(S.sl<14)c.push(CFG.sleighCost[S.sl+1]);if(S.rd<14)c.push(CFG.deerCost[S.rd+1]);SKINS.forEach((k,i)=>{if(!S.skins[i])c.push(k.cost)});ORNS.forEach((o,i)=>{if(!S.orn[i])c.push(o[1])});return c}
+const anyAffordable=()=>nextCosts().some(c=>c<=S.rib);
+
+/* --- 강화 창 --- */
+let tab='sl';
+const RIBI='<svg viewBox="0 0 32 32"><use href="#ribbonSym"/></svg>';
+function buyBtn(act,cost,label){return cost==null?`<button class="buy max" disabled>최고 단계 달성!</button>`:`<button class="buy" data-act="${act}" data-cost="${cost}" ${S.rib<cost?'disabled':''}>${label} · ${RIBI}${fmt(cost)}</button>`}
+function renderShop(){
+  $('shopRib').textContent=fmt(S.rib);document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  let h='';
+  if(tab==='sl'||tab==='rd'){
+    const isS=tab==='sl',L=isS?S.sl:S.rd,list=isS?SLEIGH:DEER,max=L>=14,cost=max?null:(isS?CFG.sleighCost:CFG.deerCost)[L+1];
+    const pic=l=>isS?`<svg viewBox="-34 -110 320 236">${sleighPreview(l)}</svg>`:`<svg viewBox="-75 -190 180 200">${deerSVG(l)}</svg>`;
+    h+=`<div class="pv ${max?'one':''}"><figure>${pic(L)}<figcaption><b>${list[L][0]}</b>지금 · ${L}단계</figcaption></figure>${max?'':`<div class="arr">→</div><figure>${pic(L+1)}<figcaption><b>${list[L+1][0]}</b>다음 · ${L+1}단계</figcaption></figure>`}</div>`;
+    h+=`<p class="desc">${max?list[L][1]:list[L+1][1]}</p>`;
+    h+=isS?`<div class="eff"><span>선물당 리본 <b>×${CFG.sleighMult(L).toFixed(1)}</b>${max?'':` → <b>×${CFG.sleighMult(L+1).toFixed(1)}</b>`}</span></div>`:`<div class="eff"><span>곰 요정 자동 적재 <b>${CFG.auto[L]}개/초</b>${max?'':` → <b>${CFG.auto[L+1]}개/초</b>`}</span><span>출발 보너스 <b>${Math.round(CFG.departBonus(L)*100)}%</b>${max?'':` → <b>${Math.round(CFG.departBonus(L+1)*100)}%</b>`}</span></div>`;
+    h+=buyBtn(tab,cost,'강화');
+    h+=`<ol class="steps" aria-label="강화 단계">${list.map((x,i)=>`<li class="${i<=L?'done':i===L+1?'next':''}" title="${x[0]}">${i}</li>`).join('')}</ol>`;
+  }else{
+    h+=`<div class="pv one"><figure><svg viewBox="280 60 340 400" style="aspect-ratio:17/20;max-height:300px;margin:auto">${treeSVG(S.skin,S.orn)}</svg><figcaption><b>${SKINS[S.skin].name}</b>장식 ${ornCount()} / 10 · 전체 리본 +${Math.round(((1+skinBonus())*(1+CFG.ornBonus*ornCount())-1)*100)}%</figcaption></figure></div>`;
+    h+=`<div class="h3">트리 종류</div><p class="note">한 번 산 트리는 계속 보너스를 주고, 원할 때 바꿔 쓸 수 있어요.</p><div class="grid">`;
+    SKINS.forEach((k,i)=>{const own=S.skins[i],use=S.skin===i;h+=`<div class="card ${own?'own':''}"><svg viewBox="300 80 300 380">${treeSVG(i,[0,0,0,0,0,0,0,0,0,0])}</svg><div class="nm">${k.name}</div><div class="bn">${k.bonus?`리본 +${Math.round(k.bonus*100)}%`:'기본 트리'}</div>${use?`<button class="using" disabled>사용 중</button>`:own?`<button class="use" data-act="use" data-i="${i}">이걸로 바꾸기</button>`:`<button data-act="skin" data-i="${i}" data-cost="${k.cost}" ${S.rib<k.cost?'disabled':''}>${RIBI}${fmt(k.cost)}</button>`}</div>`});
+    h+=`</div><div class="h3">장식</div><p class="note">장식 하나마다 모든 리본 +${CFG.ornBonus*100}%</p><div class="grid">`;
+    ORNS.forEach((o,i)=>{const own=S.orn[i],only=[0,0,0,0,0,0,0,0,0,0];only[i]=1;h+=`<div class="card ${own?'own':''}"><svg viewBox="300 70 300 390">${treeSVG(S.skin,only)}</svg><div class="nm">${o[0]}</div><div class="bn">${o[2]}</div>${own?`<button class="using" disabled>달았어요</button>`:`<button data-act="orn" data-i="${i}" data-cost="${o[1]}" ${S.rib<o[1]?'disabled':''}>${RIBI}${fmt(o[1])}</button>`}</div>`});
+    h+='</div>';
+  }
+  $('shopBody').innerHTML=h;
+}
+function updateShopButtons(){$('shopRib').textContent=fmt(S.rib);document.querySelectorAll('#shopBody [data-cost]').forEach(b=>b.disabled=S.rib<+b.dataset.cost)}
+function shopAct(b){const act=b.dataset.act,i=+b.dataset.i;
+  const pay=c=>{if(S.rib<c){A.buzz();return false}S.rib-=c;return true};
+  if(act==='sl'&&S.sl<14&&pay(CFG.sleighCost[S.sl+1])){S.sl++;renderSleigh();celebrate('sl')}
+  else if(act==='rd'&&S.rd<14&&pay(CFG.deerCost[S.rd+1])){S.rd++;renderDeer();celebrate('rd')}
+  else if(act==='skin'&&!S.skins[i]&&pay(SKINS[i].cost)){S.skins[i]=1;S.skin=i;renderTree();celebrate('tree')}
+  else if(act==='use'){S.skin=i;renderTree();A.jingle(.6)}
+  else if(act==='orn'&&!S.orn[i]&&pay(ORNS[i][1])){S.orn[i]=1;renderTree();celebrate('tree')}
+  else return;
+  save();renderShop();hud(true)}
+
+/* --- 광고 (Google H5 게임 광고 API 연동, 없으면 테스트 모드) --- */
+const Ads={
+  ok:()=>typeof window.adBreak==='function',
+  rewarded(onReward){
+    if(this.ok()){let got=false;window.adBreak({type:'reward',name:'ribbon_boost',beforeAd:()=>A.duck(1),afterAd:()=>A.duck(0),beforeReward:show=>show(),adViewed:()=>{got=true;onReward()},adDismissed:()=>{},adBreakDone:p=>{if(!got&&p&&p.breakStatus!=='viewed'&&p.breakStatus!=='dismissed')toast('지금은 볼 수 있는 광고가 없어요. 잠시 후 다시 시도해 주세요.')}});return}
+    // 테스트 모드: 실제 광고 대신 3초 카운트다운
+    let n=3;dialog(`<h2>광고 시청 중…</h2><p>테스트 모드 · 실제 서비스에선 여기서 광고가 재생돼요</p><div class="bigN" id="adCount">3</div>`,[]);
+    const iv=setInterval(()=>{n--;const c=$('adCount');if(c)c.textContent=n;if(n<=0){clearInterval(iv);closeDialog();onReward()}},1000);
+  },
+  interstitial(){if(this.ok())window.adBreak({type:'next',name:'sleigh_departed',beforeAd:()=>A.duck(1),afterAd:()=>A.duck(0)})}
+};
+
+/* --- 대화상자 --- */
+function dialog(html,btns){$('dlgBox').innerHTML=html+(btns.length?`<div class="row">${btns.map((b,i)=>`<button data-i="${i}" class="${b.cls||''}">${b.label}</button>`).join('')}</div>`:'');$('dialog').hidden=false;$('dlgBox').querySelectorAll('.row button').forEach(el=>el.onclick=()=>{const b=btns[+el.dataset.i];if(!b.keep)closeDialog();b.fn&&b.fn()});const f=$('dlgBox').querySelector('button');f&&f.focus()}
+function closeDialog(){$('dialog').hidden=true}
+function bonusDialog(){dialog(`<h2>리본 2배 보너스</h2><p>짧은 광고를 보면 ${CFG.boostSec/60}분 동안 모든 리본이 2배가 돼요.</p>`,[{label:'광고 보기',cls:'pri',fn:()=>Ads.rewarded(()=>{S.boostUntil=Date.now()+CFG.boostSec*1000;save();A.fanfare();toast(`${CFG.boostSec/60}분 동안 리본 2배!`);hud(true)})},{label:'닫기'}])}
+function settings(){const tg=(id,lab,v)=>`<div class="toggle"><span>${lab}</span><button id="${id}" aria-pressed="${v?'true':'false'}">${v?'켜짐':'꺼짐'}</button></div>`;
+  dialog(`<h2>설정</h2><div style="text-align:left;margin-bottom:16px">${tg('sMusic','배경음악 (크리스마스 재즈)',S.music)}${tg('sSfx','효과음',S.sfx)}<div class="toggle"><span>배달한 마차</span><b>${S.n-1}대</b></div><div class="toggle"><span>모은 리본 (누적)</span><b>${fmt(S.life)}</b></div></div>`,[{label:'처음부터 다시',cls:'dan',keep:1,fn:confirmReset},{label:'닫기',cls:'pri'}]);
+  $('sMusic').onclick=()=>{toggleMusic();settings()};$('sSfx').onclick=()=>{toggleSfx();settings()}}
+function confirmReset(){dialog(`<h2>정말 처음부터?</h2><p>모은 리본과 모든 강화가 사라져요. 되돌릴 수 없어요.</p>`,[{label:'네, 초기화',cls:'dan',fn:()=>{const m=S.music,x=S.sfx;S=clone(DEF);S.music=m;S.sfx=x;save();shownGifts=-1;renderAll();toast('새로운 크리스마스 이브가 시작됐어요!')}},{label:'취소',cls:'pri'}])}
+function toggleMusic(){S.music=S.music?0:1;A.unlock();A.music(!!S.music);syncToggles();save()}
+function toggleSfx(){S.sfx=S.sfx?0:1;syncToggles();save()}
+function syncToggles(){$('bMusic').setAttribute('aria-pressed',S.music?'true':'false');$('bSfx').setAttribute('aria-pressed',S.sfx?'true':'false')}
+
+/* --- 눈 --- */
+const cv=$('snow'),cx2=cv.getContext('2d');let flakes=[];
+function snowResize(){const r=stage.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;cx2.setTransform(d,0,0,d,0,0);const n=Math.round(Math.min(170,Math.max(60,r.width*r.height/6000)));flakes=Array.from({length:n},()=>({x:Math.random()*r.width,y:Math.random()*r.height,r:R(.8,3.2),v:R(18,55),p:Math.random()*6}))}
+function snow(dt,t){const w=cv.width/Math.min(2,devicePixelRatio||1),h=cv.height/Math.min(2,devicePixelRatio||1);cx2.clearRect(0,0,w,h);cx2.fillStyle='rgba(255,255,255,.85)';cx2.beginPath();for(const f of flakes){f.y+=f.v*dt*(f.r/2.2);f.x+=Math.sin(t*.8+f.p)*12*dt+6*dt;if(f.y>h+4){f.y=-4;f.x=Math.random()*w}if(f.x>w+4)f.x=-4;cx2.moveTo(f.x+f.r,f.y);cx2.arc(f.x,f.y,f.r,0,Math.PI*2)}cx2.fill()}
+
+function placeHint(){const h=$('hint');if(S.clicks>=5){h.hidden=true;return}h.hidden=false;const[x,y]=svgToClient(585,395);h.style.left=x+'px';h.style.top=y+'px'}
+
+/* --- 메인 루프 --- */
+let lt=performance.now(),saveT=0,snapT=0;
+function loop(now){const dt=Math.min(.1,(now-lt)/1000);lt=now;
+  const ar=autoRate();if(ar&&!busy){autoAcc+=ar*dt;let k=0;while(autoAcc>=1&&!busy&&k<50){autoAcc--;k++;loadGift(0,0,true);if(k%3===1)bounce($(['cubB','cubG','cubInSleigh'][Math.floor(Math.random()*3)]),8)}}
+  autoShowT+=dt;if(autoShowT>1.2&&autoShow>0){const[x,y]=svgToClient(R(540,640),400);floatText(x,y,`자동 +${fmtD(autoShow)}`,'auto');autoShow=0;autoShowT=0}
+  animateParts(dt);snow(dt,now/1000);hud();
+  saveT+=dt;if(saveT>5){saveT=0;save()}
+  requestAnimationFrame(loop)}
+
+function renderAll(){drawChars();renderSleigh();renderDeer();renderTree();renderGifts(true);syncToggles();hud(true);placeHint()}
+
+function onPress(e){if(e.button>0)return;A.unlock();if(S.music)A.music(true);
+  if(e.target.closest('#hud button'))return;
+  const[x,y]=clientToSvg(e.clientX-stage.getBoundingClientRect().left,e.clientY-stage.getBoundingClientRect().top);
+  const r=stage.getBoundingClientRect();
+  if(x>=400&&y>=330&&y<=612){e.preventDefault();loadGift(e.clientX-r.left,e.clientY-r.top,false)}
+  else if(Math.hypot(x-450,y-270)<160&&!busy){if(Math.random()<.25)treeBless();else{A.jingle(.4);for(let i=0;i<4;i++)spark(x,y)}}
+}
+function boot(data){
+  S=(data&&data.v===1)?fromData(data):(loadLS()||clone(DEF));
+  drawBG();drawCabin();renderAll();
+  new ResizeObserver(fitView).observe(stage);fitView();
+  stage.addEventListener('pointerdown',onPress);
+  stage.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();A.unlock();if(S.music)A.music(true);const[x,y]=svgToClient(585,440);loadGift(x,y,false)}});
+  $('bMusic').onclick=e=>{e.stopPropagation();toggleMusic()};$('bSfx').onclick=e=>{e.stopPropagation();toggleSfx()};
+  $('bShop').onclick=()=>{A.unlock();$('shop').hidden=false;renderShop();$('shopX').focus()};
+  $('shopX').onclick=()=>$('shop').hidden=true;
+  $('shop').addEventListener('click',e=>{if(e.target===$('shop'))$('shop').hidden=true;const t=e.target.closest('.tabs button');if(t){tab=t.dataset.tab;renderShop();return}const b=e.target.closest('[data-act]');if(b&&!b.disabled)shopAct(b)});
+  $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))closeDialog()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'){$('shop').hidden=true;closeDialog()}});
+  $('bBonus').onclick=()=>{A.unlock();bonusDialog()};$('bMenu').onclick=()=>{A.unlock();settings()};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){save();A.suspend(true)}else A.suspend(false)});
+  addEventListener('pagehide',save);
+  window.claude?.hot?.snapshot?.(()=>S);
+  // 자리 비움 보상
+  const away=S.last?(Date.now()-S.last)/1000:0;
+  if(away>60&&autoRate()>0){const sec=Math.min(away,CFG.offlineCap),earn=sec*autoRate()*CFG.base(S.n)*CFG.sleighMult(S.sl)*(1+skinBonus())*(1+CFG.ornBonus*ornCount())*CFG.offlineRate;
+    if(earn>=1)dialog(`<h2>어서 와요!</h2><p>${Math.floor(sec/60)}분 동안 곰 요정들이 쉬지 않고 일했어요.</p><div class="bigN">${RIBI}${fmt(earn)}</div>`,[{label:'광고 보고 2배 받기',cls:'pri',fn:()=>Ads.rewarded(()=>{addRib(earn*2);toast(`리본 ${fmt(earn*2)}개를 받았어요!`);hud(true)})},{label:'받기',fn:()=>{addRib(earn);hud(true)}}]);}
+  save();requestAnimationFrame(loop);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>

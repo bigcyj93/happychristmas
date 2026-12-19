@@ -1,0 +1,10 @@
+:root{color-scheme:dark}
+body{margin:0;background:#0a1230 linear-gradient(#070d24,#1b2a57);min-height:100vh;color:#f4f1e8;font:17px/1.75 "Gowun Dodum",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 22px 60px}
+h1{font-family:"Gowun Batang",serif;font-size:30px;line-height:1.3;margin:0 0 8px}
+h2{font-family:"Gowun Batang",serif;font-size:21px;margin:34px 0 8px;color:#ffd97a}
+a{color:#ffd97a}
+.play{display:inline-block;margin:18px 0 6px;padding:12px 26px;border-radius:999px;background:linear-gradient(#ffd97a,#e0a93a);color:#3a2410;font-weight:700;text-decoration:none}
+.mute{color:#b8c2e0;font-size:15px}
+ul,ol{padding-left:22px}li{margin:4px 0}
+footer{margin-top:44px;border-top:1px solid #2c3866;padding-top:16px;font-size:14px;color:#b8c2e0}
