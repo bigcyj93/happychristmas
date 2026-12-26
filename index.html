@@ -49,13 +49,29 @@ html,body{background:#04081a}
 .ft.big{font-size:34px;color:var(--gold2);text-shadow:0 3px 0 #7a1a20,0 0 18px rgba(255,220,120,.8);animation-duration:2.2s}
 @keyframes ft{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.08)}100%{opacity:0;transform:translate(-50%,-220%) scale(1)}}
 
-#hud{position:absolute;left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) 14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"rib tog" "wag wag";gap:8px 12px;pointer-events:none}
-@media(min-width:820px){#hud{grid-template-columns:minmax(0,1fr) minmax(0,420px) minmax(0,1fr);grid-template-areas:"rib wag tog"}}
+#hud{position:absolute;left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) 14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"rib tog" "wag wag" "rank rank";gap:8px 12px;pointer-events:none}
+@media(min-width:820px){#hud{grid-template-columns:minmax(0,1fr) minmax(0,420px) minmax(0,1fr);grid-template-areas:"rib wag tog" "rank . .";row-gap:10px}#hud .rankBox li:nth-child(n+4){display:grid}}
 .hudL{grid-area:rib}.hudC{grid-area:wag}.hudR{grid-area:tog;justify-self:end;display:flex;gap:8px;pointer-events:auto}
 .rib{display:flex;align-items:center;gap:8px;font-family:var(--disp);font-size:34px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 .rib svg{width:38px;height:38px;flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .sub{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:14px;color:var(--mute)}
 .sub b{color:var(--ink);font-weight:400;font-family:var(--disp)}
+.pName{display:block;pointer-events:auto;font:15px var(--disp);color:var(--gold2);padding:0 0 4px;text-shadow:0 1px 0 rgba(0,0,0,.4)}.pName:empty{display:none}
+.rankBox{grid-area:rank;justify-self:start;pointer-events:auto;text-align:left;width:min(250px,100%);padding:8px 12px 9px;border-radius:14px;background:rgba(10,14,34,.55);border:1px solid rgba(255,217,122,.25);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.rankBox .rt{display:block;font:15px var(--disp);color:var(--gold2);margin-bottom:3px}
+.rankBox ol,.rankFull{list-style:none;margin:0;padding:0}
+.rankBox li,.rankFull li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;font-size:13.5px;line-height:1.55}
+.rankBox li:nth-child(n+4){display:none}
+.rk{font-family:var(--disp);color:var(--gold2);text-align:right}.rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs{font-family:var(--disp);color:var(--ink)}
+li.me .rn{color:var(--gold2);font-weight:700}
+.rankBox .rme{display:block;margin-top:3px;font-size:12.5px;color:var(--mute)}
+.rankFull{max-height:52vh;overflow:auto;text-align:left;margin:0 0 16px;padding:4px 6px;background:rgba(0,0,0,.18);border-radius:12px}
+.rankFull li{font-size:16px;padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.06);grid-template-columns:34px minmax(0,1fr) auto}
+.rankFull li.ld{display:block;text-align:center;color:var(--mute)}
+.rankFull li.me{background:rgba(255,217,122,.12);border-radius:8px}
+.nameIn{width:100%;max-width:300px;display:block;margin:0 auto 6px;padding:12px 14px;border-radius:14px;border:2px solid rgba(255,217,122,.45);background:#0e1532;color:var(--ink);font:22px var(--disp);text-align:center;outline:none;-webkit-user-select:text;user-select:text}
+.nameIn:focus{border-color:var(--gold2)}
+.nameHint{font-size:13px;color:var(--mute);margin-bottom:16px}.nameHint.bad{color:#ff9a8a}
 #boostT{color:var(--gold2)}
 .wlabel{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--disp);font-size:18px;margin-bottom:5px}
 .wlabel span{font-size:15px;color:var(--mute);font-family:"Gowun Dodum",sans-serif}
@@ -249,9 +265,11 @@ body.real .icon{background:rgba(20,14,10,.6)}
     <div id="fxText"></div>
     <div id="hud">
       <div class="hudL">
+        <button class="pName" id="pName" aria-label="산타 이름 바꾸기"></button>
         <div class="rib"><svg viewBox="0 0 32 32"><use href="#ribbonSym"/></svg><b id="ribN">0</b></div>
         <div class="sub"><span>선물당 <b id="perG">+1</b></span><span id="autoR"></span><span id="boostT"></span></div>
       </div>
+      <button class="rankBox" id="rankBox" aria-label="실시간 랭킹 전체 보기"><span class="rt">🏆 실시간 랭킹</span><ol id="rankList"></ol><span class="rme" id="rankMe"></span></button>
       <div class="hudC">
         <div class="wlabel"><b id="wN">1번째 마차</b><span id="wG">선물 0 / 20</span></div>
         <div class="prog"><i id="wBar"></i></div>
@@ -371,7 +389,7 @@ const LINES=[...WORK,...JOKES,...WISH];
 
 /* ===== 상태 & 저장 ===== */
 const KEY='santaBearSleigh.v1';
-const DEF={v:1,rib:0,life:0,n:1,gifts:0,sl:0,rd:0,skin:0,skins:[1,0,0,0,0,0],orn:[0,0,0,0,0,0,0,0,0,0],music:1,sfx:1,last:0,clicks:0,boostUntil:0,adNext:0,art:'real'};
+const DEF={v:1,rib:0,life:0,n:1,gifts:0,sl:0,rd:0,skin:0,skins:[1,0,0,0,0,0],orn:[0,0,0,0,0,0,0,0,0,0],music:1,sfx:1,last:0,clicks:0,boostUntil:0,adNext:0,art:'real',name:'',best:0};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(DEF);
 function fromData(d){const s=Object.assign(clone(DEF),d||{});s.skins=DEF.skins.map((v,i)=>(d&&d.skins&&d.skins[i])?1:v);s.orn=DEF.orn.map((v,i)=>(d&&d.orn&&d.orn[i])?1:0);return s}
@@ -997,7 +1015,7 @@ function svgToClient(x,y){const r=stage.getBoundingClientRect(),sc=Math.min(r.wi
 function fitView(){const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;const a=r.width/r.height,tall=a<1;layout(tall?'tall':'wide');const minW=tall?770:820,right=tall?928:1000;let h=Math.max(620,minW/a),w=h*a;const x=w>=1000?500-w/2:Math.max(0,right-w);vb=[x,628-h,w,h];svg.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '));snowResize();placeHint()}
 function floatText(x,y,txt,cls=''){const d=document.createElement('div');d.className='ft '+cls;d.textContent=txt;d.style.left=x+'px';d.style.top=y+'px';$('fxText').appendChild(d);setTimeout(()=>d.remove(),cls.includes('big')?2300:1100)}
 function toast(msg,ms=2600){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),ms)}
-function say(msg){const b=$('bubble'),sa=$('santa');b.textContent=msg;const[x,y]=svgToClient(250,372);b.style.left=x+'px';b.style.top=y+'px';b.classList.add('show');sa.classList.add('talk');clearTimeout(bubbleT);bubbleT=setTimeout(()=>{b.classList.remove('show');sa.classList.remove('talk')},msg.length>20?4200:3000)}
+function say(msg){const b=$('bubble'),sa=$('santa');b.textContent=msg;const[x,y]=svgToClient(250,372),W=stage.clientWidth,hw=Math.min(b.offsetWidth||210,210)/2+8;b.style.left=Math.max(hw,Math.min(W-hw,x))+'px';b.style.top=y+'px';b.classList.add('show');sa.classList.add('talk');clearTimeout(bubbleT);bubbleT=setTimeout(()=>{b.classList.remove('show');sa.classList.remove('talk')},msg.length>20?4200:3000)}
 let lastLine=-1,nextTalk=0;function chatter(){let i;do i=Math.floor(Math.random()*LINES.length);while(i===lastLine);lastLine=i;say(LINES[i]);nextTalk=performance.now()+10000+Math.random()*5000}
 function bounce(el,amt=12){const a=el&&el.querySelector('.anim');if(a&&a.animate)a.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(${-amt}px) rotate(${R(-6,6)}deg) scale(1.04,.96)`},{transform:'translateY(0) rotate(0)'}],{duration:280,easing:'ease-out'})}
 /* 파티클 */
@@ -1112,14 +1130,14 @@ const Ads={
 };
 
 /* --- 대화상자 --- */
-function dialog(html,btns){$('dlgBox').innerHTML=html+(btns.length?`<div class="row">${btns.map((b,i)=>`<button data-i="${i}" class="${b.cls||''}">${b.label}</button>`).join('')}</div>`:'');$('dialog').hidden=false;$('dlgBox').querySelectorAll('.row button').forEach(el=>el.onclick=()=>{const b=btns[+el.dataset.i];if(!b.keep)closeDialog();b.fn&&b.fn()});const f=$('dlgBox').querySelector('button');f&&f.focus()}
+function dialog(html,btns){$('dialog').dataset.lock='';$('dlgBox').innerHTML=html+(btns.length?`<div class="row">${btns.map((b,i)=>`<button data-i="${i}" class="${b.cls||''}">${b.label}</button>`).join('')}</div>`:'');$('dialog').hidden=false;$('dlgBox').querySelectorAll('.row button').forEach(el=>el.onclick=()=>{const b=btns[+el.dataset.i];if(!b.keep)closeDialog();b.fn&&b.fn()});const f=$('dlgBox').querySelector('button');f&&f.focus()}
 function closeDialog(){$('dialog').hidden=true}
 function bonusDialog(){if(Date.now()<S.adNext){toast('아직 준비 중이에요');return}dialog(`<h2>리본 2배 보너스</h2><p>짧은 광고를 보면 ${CFG.boostSec/60}분 동안 모든 리본이 2배가 돼요.</p>`,[{label:'광고 보기',cls:'pri',fn:()=>Ads.rewarded(()=>{S.boostUntil=Date.now()+CFG.boostSec*1000;S.adNext=Date.now()+CFG.adCooldown*1000;save();A.fanfare();toast(`${CFG.boostSec/60}분 동안 리본 2배!`);hud(true)})},{label:'닫기'}])}
 function settings(){const tg=(id,lab,v)=>`<div class="toggle"><span>${lab}</span><button id="${id}" aria-pressed="${v?'true':'false'}">${v?'켜짐':'꺼짐'}</button></div>`;
-  dialog(`<h2>설정</h2><div style="text-align:left;margin-bottom:16px">${tg('sMusic','배경음악 (크리스마스 재즈)',S.music)}${tg('sSfx','효과음',S.sfx)}<div class="toggle"><span>그림 스타일</span><span class="seg"><button id="artReal" aria-pressed="${S.art==='real'}">따뜻한 사실풍</button><button id="artCute" aria-pressed="${S.art==='cute'}">아기자기</button></span></div><div class="toggle"><span>배경음악 곡</span><b>Jingle Bells · Silent Night · Deck the Halls</b></div><div class="toggle"><span>배달한 마차</span><b>${S.n-1}대</b></div><div class="toggle"><span>모은 리본 (누적)</span><b>${fmt(S.life)}</b></div><p class="links"><a href="about.html">게임 소개</a> · <a href="privacy.html">개인정보처리방침</a></p></div>`,[{label:'처음부터 다시',cls:'dan',keep:1,fn:confirmReset},{label:'닫기',cls:'pri'}]);
-  $('sMusic').onclick=()=>{toggleMusic();settings()};$('sSfx').onclick=()=>{toggleSfx();settings()};$('artReal').onclick=()=>{setArt('real');save();settings()};$('artCute').onclick=()=>{setArt('cute');save();settings()}}
+  dialog(`<h2>설정</h2><div style="text-align:left;margin-bottom:16px">${tg('sMusic','배경음악 (크리스마스 재즈)',S.music)}${tg('sSfx','효과음',S.sfx)}<div class="toggle"><span>산타 이름</span><button id="sName" class="nmBtn">${S.name?S.name.replace(/[&<>"]/g,""):"정하기"} ✎</button></div><div class="toggle"><span>그림 스타일</span><span class="seg"><button id="artReal" aria-pressed="${S.art==='real'}">따뜻한 사실풍</button><button id="artCute" aria-pressed="${S.art==='cute'}">아기자기</button></span></div><div class="toggle"><span>배경음악 곡</span><b>Jingle Bells · Silent Night · Deck the Halls</b></div><div class="toggle"><span>배달한 마차</span><b>${S.n-1}대</b></div><div class="toggle"><span>모은 리본 (누적)</span><b>${fmt(S.life)}</b></div><p class="links"><a href="about.html">게임 소개</a> · <a href="privacy.html">개인정보처리방침</a></p></div>`,[{label:'처음부터 다시',cls:'dan',keep:1,fn:confirmReset},{label:'닫기',cls:'pri'}]);
+  $('sMusic').onclick=()=>{toggleMusic();settings()};$('sSfx').onclick=()=>{toggleSfx();settings()};$('sName').onclick=()=>nameDialog(false);$('artReal').onclick=()=>{setArt('real');save();settings()};$('artCute').onclick=()=>{setArt('cute');save();settings()}}
 function confirmReset(){dialog(`<h2>정말 처음부터?</h2><p>모은 리본과 모든 강화가 사라져요. 되돌릴 수 없어요.</p>`,[{label:'네, 초기화',cls:'dan',fn:confirmReset2},{label:'취소',cls:'pri'}])}
-function confirmReset2(){dialog(`<h2>마지막으로 확인할게요</h2><p>정말 재시작할까요?<br>리본 <b>${fmt(S.rib)}</b>개, 마차 ${S.sl}단계, 루돌프 ${S.rd}단계가 모두 사라져요.</p>`,[{label:'재시작',cls:'dan',fn:()=>{const m=S.music,x=S.sfx,ar=S.art;S=clone(DEF);S.music=m;S.sfx=x;S.art=ar;save();shownGifts=-1;renderAll();toast('새로운 크리스마스 이브가 시작됐어요!')}},{label:'취소',cls:'pri'}])}
+function confirmReset2(){dialog(`<h2>마지막으로 확인할게요</h2><p>정말 재시작할까요?<br>리본 <b>${fmt(S.rib)}</b>개, 마차 ${S.sl}단계, 루돌프 ${S.rd}단계가 모두 사라져요.</p>`,[{label:'재시작',cls:'dan',fn:()=>{const m=S.music,x=S.sfx,ar=S.art,nm=S.name,bs=Math.max(S.best||0,S.life||0);S=clone(DEF);S.music=m;S.sfx=x;S.art=ar;S.name=nm;S.best=bs;save();shownGifts=-1;renderAll();toast('새로운 크리스마스 이브가 시작됐어요!')}},{label:'취소',cls:'pri'}])}
 function toggleMusic(){S.music=S.music?0:1;A.unlock();A.music(!!S.music);syncToggles();save()}
 function toggleSfx(){S.sfx=S.sfx?0:1;syncToggles();save()}
 function syncToggles(){$('bMusic').setAttribute('aria-pressed',S.music?'true':'false');$('bSfx').setAttribute('aria-pressed',S.sfx?'true':'false')}
@@ -1150,6 +1168,72 @@ function onPress(e){if(e.button>0)return;A.unlock();if(S.music)A.music(true);
   if(x>=400&&y>=330&&y<=612){e.preventDefault();loadGift(e.clientX-r.left,e.clientY-r.top,false)}
   else if(Math.hypot(x-450,y-270)<160&&!busy){if(Math.random()<.25)treeBless();else{A.jingle(.4);for(let i=0;i<4;i++)spark(x,y)}}
 }
+/* =========================================================
+   산타 이름 + 실시간 랭킹 (Firebase Firestore REST, SDK 없이)
+   FB.apiKey / FB.projectId 를 채우면 랭킹이 켜집니다.
+   ========================================================= */
+const FB={apiKey:'',projectId:''};
+const Rank=(()=>{
+  const AKEY='santaBearSleigh.auth',on=()=>!!(FB.apiKey&&FB.projectId);
+  const DOC=()=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
+  let auth=null,top=[],myRank=0,lastSent=-1,lastSentName='',sending=false,timer=0,err=0;
+  try{auth=JSON.parse(localStorage.getItem(AKEY))}catch(e){}
+  const keepAuth=()=>{try{localStorage.setItem(AKEY,JSON.stringify(auth))}catch(e){}};
+  async function token(){
+    if(auth&&auth.tok&&Date.now()<auth.exp-60000)return auth.tok;
+    if(auth&&auth.ref){const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(auth.ref)});
+      if(r.ok){const d=await r.json();auth={uid:d.user_id,tok:d.id_token,ref:d.refresh_token,exp:Date.now()+d.expires_in*1000};keepAuth();return auth.tok}}
+    const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});
+    if(!r.ok)throw Error('auth '+r.status);const d=await r.json();auth={uid:d.localId,tok:d.idToken,ref:d.refreshToken,exp:Date.now()+d.expiresIn*1000};keepAuth();return auth.tok}
+  const score=()=>Math.floor(Math.max(S.life||0,S.best||0));
+  async function send(){
+    if(!on()||sending||!S.name)return;const sc=score();if(sc===lastSent&&S.name===lastSentName)return;
+    sending=true;try{const tk=await token(),name=`${DOC().replace('https://firestore.googleapis.com/v1/','')}/scores/${auth.uid}`;
+      const r=await fetch(`${DOC()}:commit`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({writes:[{update:{name,fields:{name:{stringValue:S.name},score:{integerValue:String(sc)}}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}]}]})});
+      if(r.ok){lastSent=sc;lastSentName=S.name;err=0}else err++}catch(e){err++}sending=false}
+  async function pull(n=5){
+    if(!on())return null;
+    const r=await fetch(`${DOC()}:runQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:n}})});
+    if(!r.ok)throw Error('query '+r.status);
+    return(await r.json()).filter(x=>x.document).map(x=>({id:x.document.name.split('/').pop(),name:x.document.fields.name?.stringValue||'?',score:+(x.document.fields.score?.integerValue??x.document.fields.score?.doubleValue??0)}))}
+  async function rankOf(sc){
+    const r=await fetch(`${DOC()}:runAggregationQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'scores'}],where:{fieldFilter:{field:{fieldPath:'score'},op:'GREATER_THAN',value:{integerValue:String(sc)}}}},aggregations:[{alias:'c',count:{}}]}})});
+    if(!r.ok)throw Error('count '+r.status);const d=await r.json();return +(d[0]?.result?.aggregateFields?.c?.integerValue??0)+1}
+  async function refresh(){
+    if(!on()){draw();return}
+    try{await send();top=await pull(5);myRank=lastSent>=0?await rankOf(lastSent):0;err=0}catch(e){err++}draw()}
+  function row(i,e,me){const li=document.createElement('li');if(me)li.className='me';const a=document.createElement('span');a.className='rk';a.textContent=i;const b=document.createElement('span');b.className='rn';b.textContent=e.name;const c=document.createElement('span');c.className='rs';c.textContent=fmt(e.score);li.append(a,b,c);return li}
+  function draw(){
+    const box=$('rankList'),meEl=$('rankMe');if(!box)return;box.textContent='';
+    if(!on()){meEl.textContent='랭킹 준비 중이에요';return}
+    if(!top.length){meEl.textContent=err?'랭킹을 불러오지 못했어요':'불러오는 중…';return}
+    const me=auth&&auth.uid;top.forEach((e,i)=>box.append(row(i+1,e,e.id===me)));
+    meEl.textContent=myRank?`내 순위 ${myRank}위`+(lastSent>0?` · ${fmt(lastSent)}`:""):'곧 내 순위가 올라가요';
+  }
+  async function full(){
+    const wrap=document.createElement('div');wrap.innerHTML='<h2>실시간 랭킹</h2><p>총 모은 리본(최고 기록) 순위예요.</p><ol class="rankFull" id="rankFull"><li class="ld">불러오는 중…</li></ol>';
+    dialog(wrap.innerHTML,[{label:'닫기',cls:'pri'}]);
+    if(!on()){$('rankFull').innerHTML='<li class="ld">랭킹 서버를 준비 중이에요</li>';return}
+    try{await send();const list=await pull(50),ol=$('rankFull');if(!ol)return;ol.textContent='';const me=auth&&auth.uid;
+      list.forEach((e,i)=>ol.append(row(i+1,e,e.id===me)));if(!list.length)ol.innerHTML='<li class="ld">아직 아무도 없어요. 첫 번째 산타가 되어 보세요!</li>';
+      if(lastSent>=0&&!list.some(e=>e.id===me)){const r=await rankOf(lastSent);ol.append(row(r,{name:S.name,score:lastSent},true))}}
+    catch(e){const ol=$('rankFull');if(ol)ol.innerHTML='<li class="ld">랭킹을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</li>'}}
+  function start(){draw();refresh();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)refresh()},60000);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)send();else refresh()})}
+  return{start,refresh,send,full,draw,on};
+})();
+
+const cleanName=v=>String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,10);
+function nameDialog(first,then){
+  dialog(`<h2>${first?'산타 이름을 지어 주세요':'산타 이름 바꾸기'}</h2><p>${first?'곰 요정들이 부를 이름이에요. 랭킹에도 이 이름으로 올라가요.':'랭킹에 보이는 이름이 바뀌어요.'}</p><input id="nameIn" class="nameIn" maxlength="10" autocomplete="off" spellcheck="false" placeholder="예: 북극곰산타" aria-label="산타 이름"><div class="nameHint" id="nameHint">1~10자</div>`,
+    [{label:first?'시작하기':'바꾸기',cls:'pri',keep:1,fn:submit}].concat(first?[]:[{label:'취소'}]));
+  if(first)$('dialog').dataset.lock='1';const inp=$('nameIn');inp.value=S.name||'';setTimeout(()=>inp.focus(),50);
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing)submit()});
+  function submit(){const v=cleanName(inp.value);if(!v){$('nameHint').textContent='이름을 한 글자 이상 적어 주세요';$('nameHint').classList.add('bad');inp.focus();return}
+    S.name=v;save();$('dialog').dataset.lock='';closeDialog();showName();Rank.refresh();if(first){say(`${v} 산타, 반가워요! 호호호!`)}else toast(`이제 ${v} 산타예요!`);then&&then()}
+}
+function showName(){$('pName').textContent=S.name?S.name+' 산타':''}
+
 function boot(data){
   S=(data&&data.v===1)?fromData(data):(loadLS()||clone(DEF));
   setArt(S.art);
@@ -1160,16 +1244,19 @@ function boot(data){
   $('bShop').onclick=()=>{A.unlock();$('shop').hidden=false;renderShop();$('shopX').focus()};
   $('shopX').onclick=()=>$('shop').hidden=true;
   $('shop').addEventListener('click',e=>{if(e.target===$('shop'))$('shop').hidden=true;const t=e.target.closest('.tabs button');if(t){tab=t.dataset.tab;renderShop();return}const b=e.target.closest('[data-act]');if(b&&!b.disabled)shopAct(b)});
-  $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))closeDialog()});
-  addEventListener('keydown',e=>{if(e.key==='Escape'){$('shop').hidden=true;closeDialog()}});
+  $('dialog').addEventListener('click',e=>{if(e.target===$('dialog')&&!$('dialog').dataset.lock)closeDialog()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'){$('shop').hidden=true;if(!$('dialog').dataset.lock)closeDialog()}});
   $('bBonus').onclick=()=>{A.unlock();bonusDialog()};$('bMenu').onclick=()=>{A.unlock();settings()};
   document.addEventListener('visibilitychange',()=>{if(document.hidden){save();A.suspend(true)}else A.suspend(false)});
   addEventListener('pagehide',save);
   window.claude?.hot?.snapshot?.(()=>S);
+  $('pName').onclick=e=>{e.stopPropagation();nameDialog(false)};$('rankBox').onclick=e=>{e.stopPropagation();Rank.full()};showName();Rank.start();
+  let offline=null;
   // 자리 비움 보상
   const away=S.last?(Date.now()-S.last)/1000:0;
   if(away>60&&autoRate()>0){const sec=Math.min(away,CFG.offlineCap),earn=sec*autoRate()*CFG.base(S.n)*CFG.sleighMult(S.sl)*(1+skinBonus())*(1+CFG.ornBonus*ornCount())*CFG.offlineRate;
-    if(earn>=1)dialog(`<h2>어서 와요!</h2><p>${Math.floor(sec/60)}분 동안 곰 요정들이 쉬지 않고 일했어요.</p><div class="bigN">${RIBI}${fmt(earn)}</div>`,[{label:'광고 보고 2배 받기',cls:'pri',fn:()=>Ads.rewarded(()=>{addRib(earn*2);toast(`리본 ${fmt(earn*2)}개를 받았어요!`);hud(true)})},{label:'받기',fn:()=>{addRib(earn);hud(true)}}]);}
+    if(earn>=1)offline=()=>dialog(`<h2>어서 와요!</h2><p>${Math.floor(sec/60)}분 동안 곰 요정들이 쉬지 않고 일했어요.</p><div class="bigN">${RIBI}${fmt(earn)}</div>`,[{label:'광고 보고 2배 받기',cls:'pri',fn:()=>Ads.rewarded(()=>{addRib(earn*2);toast(`리본 ${fmt(earn*2)}개를 받았어요!`);hud(true)})},{label:'받기',fn:()=>{addRib(earn);hud(true)}}]);}
+  if(!S.name)nameDialog(true,offline);else offline&&offline();
   save();requestAnimationFrame(loop);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
