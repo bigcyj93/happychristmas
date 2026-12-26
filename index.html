@@ -1176,7 +1176,7 @@ const FB={apiKey:'AIzaSyADnM4bcymITm5Qs1L3UQ181QczMGBsPUU',projectId:'happychris
 const Rank=(()=>{
   const AKEY='santaBearSleigh.auth',on=()=>!!(FB.apiKey&&FB.projectId);
   const DOC=()=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
-  let auth=null,top=[],myRank=0,lastSent=-1,lastSentName='',sending=false,timer=0,err=0;
+  let auth=null,top=[],myRank=0,sentAt=0,lastSent=-1,lastSentName='',sending=false,timer=0,err=0;
   try{auth=JSON.parse(localStorage.getItem(AKEY))}catch(e){}
   const keepAuth=()=>{try{localStorage.setItem(AKEY,JSON.stringify(auth))}catch(e){}};
   async function token(){
@@ -1187,10 +1187,10 @@ const Rank=(()=>{
     if(!r.ok)throw Error('auth '+r.status);const d=await r.json();auth={uid:d.localId,tok:d.idToken,ref:d.refreshToken,exp:Date.now()+d.expiresIn*1000};keepAuth();return auth.tok}
   const score=()=>Math.floor(Math.max(S.life||0,S.best||0));
   async function send(){
-    if(!on()||sending||!S.name)return;const sc=score();if(sc===lastSent&&S.name===lastSentName)return;
+    if(!on()||sending||!S.name||Date.now()-sentAt<25000)return;const sc=score();if(sc===lastSent&&S.name===lastSentName)return;
     sending=true;try{const tk=await token(),name=`${DOC().replace('https://firestore.googleapis.com/v1/','')}/scores/${auth.uid}`;
       const r=await fetch(`${DOC()}:commit`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({writes:[{update:{name,fields:{name:{stringValue:S.name},score:{integerValue:String(sc)}}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}]}]})});
-      if(r.ok){lastSent=sc;lastSentName=S.name;err=0}else err++}catch(e){err++}sending=false}
+      if(r.ok){lastSent=sc;lastSentName=S.name;sentAt=Date.now();err=0}else err++}catch(e){err++}sending=false}
   async function pull(n=5){
     if(!on())return null;
     const r=await fetch(`${DOC()}:runQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:n}})});
