@@ -1172,7 +1172,7 @@ function onPress(e){if(e.button>0)return;A.unlock();if(S.music)A.music(true);
    산타 이름 + 실시간 랭킹 (Firebase Firestore REST, SDK 없이)
    FB.apiKey / FB.projectId 를 채우면 랭킹이 켜집니다.
    ========================================================= */
-const FB={apiKey:'',projectId:''};
+const FB={apiKey:'AIzaSyADnM4bcymITm5Qs1L3UQ181QczMGBsPUU',projectId:'happychristmas-26786'};
 const Rank=(()=>{
   const AKEY='santaBearSleigh.auth',on=()=>!!(FB.apiKey&&FB.projectId);
   const DOC=()=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
